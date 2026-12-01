@@ -8,28 +8,40 @@ A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live p
 <table>
   <tr>
     <td colspan="2" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20211817.png" alt="Preview 1" width="100%">
+      <a href="https://fprg-builder.my.id/">
+        <img src="screenshots/Screenshot%202026-12-01%20211817.png" alt="Preview 1" width="100%">
+      </a>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 2" width="100%">
+      <a href="https://ibralyam.github.io/fprg-builder/">
+        <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 2" width="100%">
+      </a>
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20211929.png" alt="Preview 3" width="100%">
+      <a href="https://fprg-builder.my.id/">
+        <img src="screenshots/Screenshot%202026-12-01%20211929.png" alt="Preview 3" width="100%">
+      </a>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20212207.png" alt="Preview 4" width="100%">
+      <a href="https://ibralyam.github.io/fprg-builder/">
+        <img src="screenshots/Screenshot%202026-12-01%20212207.png" alt="Preview 4" width="100%">
+      </a>
     </td>
     <td width="50%" align="center">
-      <img src="screenshots/sistem_pembayaran.png" alt="Preview 5" width="100%">
+      <a href="https://fprg-builder.my.id/">
+        <img src="screenshots/sistem_pembayaran.png" alt="Preview 5" width="100%">
+      </a>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20212238.png" alt="Preview 6" width="100%">
+      <a href="https://ibralyam.github.io/fprg-builder/">
+        <img src="screenshots/Screenshot%202026-12-01%20212238.png" alt="Preview 6" width="100%">
+      </a>
     </td>
   </tr>
 </table>
