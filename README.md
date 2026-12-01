@@ -10,7 +10,7 @@ A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts wit
 - Dark and light theme toggle
 
 ## How to Use
-1. Open the web on [GitHub Pages](https://ibralyam.github.io/fprg-builder/).
+1. Open the web on [FPRG Builder](https://fprg-builder.my.id/) or [GitHub Pages](https://ibralyam.github.io/fprg-builder/).
 2. Open **Settings**, paste your Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), and save.
 3. Type what flowchart you want or attach a reference/file, then send.
 
