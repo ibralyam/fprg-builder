@@ -7,12 +7,12 @@ A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts wit
 <table>
   <tr>
     <td colspan="2" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 1" width="100%">
+      <img src="screenshots/Screenshot%202026-12-01%20211817.png" alt="Preview 1" width="100%">
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="screenshots/Screenshot%202026-12-01%20211817.png" alt="Preview 2" width="100%">
+      <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 2" width="100%">
     </td>
     <td width="50%" align="center">
       <img src="screenshots/Screenshot%202026-12-01%20211929.png" alt="Preview 3" width="100%">
