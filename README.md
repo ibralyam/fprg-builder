@@ -4,11 +4,34 @@ A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts wit
 
 ## Preview
 
-| Preview 1 | Preview 2 |
-|---|---|
-| ![Preview 1](screenshots/Screenshot%202026-12-01%20210300.png) | ![Preview 2](screenshots/Screenshot%202026-12-01%20211817.png) |
-| ![Preview 3](screenshots/Screenshot%202026-12-01%20211929.png) | ![Preview 4](screenshots/Screenshot%202026-12-01%20212207.png) |
-| ![Preview 5](screenshots/Screenshot%202026-12-01%20212238.png) | ![Preview 6](screenshots/Screenshot%202026-12-01%20212527.png) |
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 1" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/Screenshot%202026-12-01%20211817.png" alt="Preview 2" width="100%">
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/Screenshot%202026-12-01%20211929.png" alt="Preview 3" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/Screenshot%202026-12-01%20212207.png" alt="Preview 4" width="100%">
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/sistem_pembayaran.png" alt="Preview 5" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="screenshots/Screenshot%202026-12-01%20212238.png" alt="Preview 6" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Features
 - Generate and revise `.fprg` flowcharts from text prompts, images, files, or audio
