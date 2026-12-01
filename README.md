@@ -6,7 +6,9 @@ A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts wit
 
 | Preview 1 | Preview 2 |
 |---|---|
-| ![Preview 1](screenshots/preview-1.png) | ![Preview 2](screenshots/preview-2.png) |
+| ![Preview 1](screenshots/Screenshot%202026-12-01%20210300.png) | ![Preview 2](screenshots/Screenshot%202026-12-01%20211817.png) |
+| ![Preview 3](screenshots/Screenshot%202026-12-01%20211929.png) | ![Preview 4](screenshots/Screenshot%202026-12-01%20212207.png) |
+| ![Preview 5](screenshots/Screenshot%202026-12-01%20212238.png) | ![Preview 6](screenshots/Screenshot%202026-12-01%20212527.png) |
 
 ## Features
 - Generate and revise `.fprg` flowcharts from text prompts, images, files, or audio
