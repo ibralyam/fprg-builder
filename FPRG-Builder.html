@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>FPRG Builder</title>
+<meta name="description" content="FPRG Builder — Chatbot untuk membuat dan merevisi file Flowgorithm (.fprg) dengan pratinjau flowchart. Berjalan penuh di browser Anda.">
+<style>
+:root {
+  --bg: #000000; --surface: #161616; --surface-2: #242424; --surface-3: #323232;
+  --ink: #f2f2f2; --muted: #9e9e9e; --accent: #e52424; --accent-ink: #ffffff;
+  --accent-tint: #2b1111; --danger: #ff6b6b; --danger-bg: #361414;
+  --warn: #d6d6d6; --warn-bg: #2c2c2c; --ok: #f2f2f2; --ok-bg: #242424;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fc-line: var(--ink); --fc-fill: var(--surface-2); --fc-io: var(--surface-3);
+  --fc-dec: var(--accent-tint); --fc-acc: var(--accent); --fc-acc-ink: var(--accent-ink);
+  --fc-text: var(--ink); --fc-muted: var(--muted);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f5f5f5; --surface: #e8e8e8; --surface-2: #dcdcdc; --surface-3: #cccccc;
+  --ink: #111111; --muted: #595959; --accent: #c81e1e; --accent-ink: #ffffff;
+  --accent-tint: #f8e3e3; --danger: #b3261e; --danger-bg: #fce8e6;
+  --warn: #333333; --warn-bg: #e2e2e2; --ok: #111111; --ok-bg: #dcdcdc;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; max-width: 100%; overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--f-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, summary, label[for] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ibtn { width: 48px; height: 48px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+.ibtn:hover:not(:disabled) { background: var(--surface-2); }
+.ibtn:active:not(:disabled) { background: var(--surface-3); }
+.ibtn.sm { width: 44px; height: 44px; }
+.ibtn.sm .ic { width: 20px; height: 20px; }
+.ibtn:disabled { color: var(--muted); opacity: .5; }
+.pillbtn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--surface-2); font-weight: 600; font-size: .9375rem; }
+.pillbtn .ic { width: 20px; height: 20px; }
+.pillbtn:hover { background: var(--surface-3); }
+.pillbtn.primary { background: var(--accent); color: var(--accent-ink); }
+.pillbtn.primary:hover { filter: brightness(1.08); }
+.pillbtn.danger { color: var(--danger); }
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+.topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px)); }
+.brand-title { flex: 1 1 auto; min-width: 0; text-align: center; font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.chat { position: relative; flex: 1; min-height: 0; min-width: 0; max-width: 100%; display: flex; flex-direction: column; overflow-x: clip; }
+.msgs { flex: 1; min-height: 0; min-width: 0; max-width: 100%; overflow-y: auto; overflow-x: clip; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.msgs-inner { max-width: 760px; width: 100%; min-width: 0; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; overflow-x: clip; }
+.hero { margin: auto; display: grid; justify-items: center; gap: 16px; padding: 32px 0 64px; text-align: center; }
+.hero h2 { font-size: clamp(1.625rem, 5vw, 2.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+.hero .pillbtn { margin-top: 8px; }
+button.tile { border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; position: relative; }
+button.tile.file { padding: 10px 16px 10px 12px; }
+button.tile:hover { background: var(--surface-2); }
+button.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile .play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.tile .play .ic { width: 26px; height: 26px; padding: 7px; box-sizing: content-box; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; fill: #fff; stroke: none; }
+#preview { width: min(94vw, 980px); }
+#previewBody { padding: 8px 16px 16px; display: grid; place-items: center; min-height: 160px; }
+#previewBody img { min-width: min(100%, 240px); min-height: 160px; object-fit: contain; }
+#previewBody img, #previewBody video { max-width: 100%; max-height: calc(100dvh - 160px); border-radius: 16px; display: block; background: var(--surface); }
+#previewBody audio { width: min(100%, 520px); }
+#previewBody iframe { width: 100%; height: calc(100dvh - 160px); border: 0; border-radius: 16px; background: #fff; }
+#previewBody pre { width: 100%; max-height: calc(100dvh - 160px); overflow: auto; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--surface); font: .8125rem/1.55 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.preview-actions { display: flex; justify-content: flex-end; padding: 0 16px 14px; }
+.msg { min-width: 0; max-width: 100%; }
+.msg.user { display: grid; justify-items: end; gap: 8px; }
+.bubble { max-width: min(100%, 560px); padding: 12px 20px; background: var(--surface-2); border-radius: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.user-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: flex-end; }
+.edit-box { width: min(100%, 560px); background: var(--surface); border-radius: 20px; padding: 12px 14px; display: grid; gap: 10px; }
+.edit-box textarea { width: 100%; min-height: 76px; max-height: 220px; padding: 8px 10px; border: 0; border-radius: 12px; background: var(--surface-2); resize: vertical; line-height: 1.5; }
+.edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 100%; }
+.tile { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; background: var(--surface); border-radius: 16px; overflow: hidden; font-size: .875rem; }
+.tile img { width: 72px; height: 72px; object-fit: cover; display: block; }
+.tile.file { padding: 10px 16px 10px 12px; }
+.tile .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.msg.model { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 100%; }
+.body { min-width: 0; max-width: 100%; display: grid; gap: 12px; overflow-x: clip; }
+.content { min-width: 0; max-width: 100%; display: grid; gap: 14px; overflow-wrap: anywhere; overflow-x: clip; }
+.content p { margin: 0; }
+.content h3 { font-size: 1.125rem; font-weight: 600; margin-top: 4px; }
+.content ul, .content ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 6px; }
+.content code { font-family: var(--f-mono); font-size: .875em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+.codeblock { background: var(--surface); border-radius: 16px; overflow: hidden; min-width: 0; max-width: 100%; }
+.codeblock header { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 16px; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.codeblock pre { margin: 0; padding: 4px 16px 16px; overflow-x: auto; font-family: var(--f-mono); font-size: .8125rem; line-height: 1.55; }
+.codeblock pre code { background: none; padding: 0; font-size: inherit; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: -10px; }
+.status { font-size: .875rem; color: var(--muted); }
+.tools .status { margin-left: 6px; }
+.errbox { padding: 12px 16px; background: var(--danger-bg); color: var(--danger); border-radius: 16px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; max-width: 100%; }
+.caret { display: inline-block; width: 8px; height: 1em; background: var(--ink); vertical-align: text-bottom; border-radius: 2px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.fc-card { background: var(--surface); border-radius: 24px; padding: 12px; display: grid; gap: 10px; min-width: 0; width: 100%; max-width: 100%; overflow-x: clip; }
+.fc-card > [role="tabpanel"] { min-width: 0; max-width: 100%; overflow-x: clip; }
+.fc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 8px 0; min-width: 0; }
+.fc-title { flex: 1; min-width: 8rem; font-weight: 600; overflow-wrap: anywhere; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 14px; font-size: .8125rem; font-weight: 600; }
+.chip .ic { width: 14px; height: 14px; stroke-width: 3; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.warn { color: var(--warn); background: var(--warn-bg); }
+.chip.bad { color: var(--danger); background: var(--danger-bg); }
+.fc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; max-width: 100%; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 22px; padding: 0; }
+.seg .ibtn { border-radius: 22px; }
+.seg .ibtn[aria-selected="true"] { background: var(--accent-tint); color: var(--accent); }
+.zoomgrp { display: inline-flex; align-items: center; max-width: 100%; }
+.zoomval { min-width: 3.25rem; text-align: center; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fc-view { overflow: auto; max-width: 100%; min-width: 0; max-height: min(66vh, 680px); padding: 12px; background: var(--bg); border-radius: 16px; }
+.fc-view svg { display: block; max-width: none; margin-inline: auto; }
+.fc-xml { margin: 0; padding: 14px 16px; max-width: 100%; min-width: 0; max-height: min(66vh, 680px); overflow: auto; background: var(--bg); border-radius: 16px; font-family: var(--f-mono); font-size: .8125rem; line-height: 1.55; white-space: pre; }
+.fc-report { padding: 0 8px; font-size: .9375rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.fc-report summary { min-height: 40px; display: flex; align-items: center; color: var(--muted); }
+.fc-report ul { margin: 4px 0 8px; padding-left: 1.2rem; display: grid; gap: 6px; }
+.fc-report li.error { color: var(--danger); }
+.fc-report li.warn { color: var(--warn); }
+.fc-report li.note { color: var(--muted); }
+.fc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 4px 4px; min-width: 0; max-width: 100%; }
+.fc-actions .grow { flex: 1; }
+.fc-box { fill: var(--fc-fill); stroke: var(--fc-line); stroke-width: 1.5; }
+.fc-io { fill: var(--fc-io); stroke: var(--fc-line); stroke-width: 1.5; }
+.fc-dec { fill: var(--fc-dec); stroke: var(--fc-acc); stroke-width: 2; }
+.fc-term { fill: var(--fc-acc); stroke: var(--fc-acc); stroke-width: 1.5; }
+.fc-line { fill: none; stroke: var(--fc-line); stroke-width: 1.5; }
+.fc-ah { fill: var(--fc-line); }
+.fc-text { fill: var(--fc-text); font: 13px var(--f-body); }
+.fc-term-text { fill: var(--fc-acc-ink); font: 700 13px var(--f-body); }
+.fc-label { fill: var(--fc-muted); font: 700 12px var(--f-body); }
+.dock { flex: none; min-width: 0; max-width: 100%; padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.dock-row { max-width: 760px; width: 100%; min-width: 0; margin: 0 auto; display: flex; align-items: flex-end; gap: 10px; }
+.attach-circle { width: 52px; height: 52px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); transition: background .15s ease, transform .12s ease, box-shadow .15s ease; }
+.attach-circle:hover:not(:disabled) { background: var(--surface-2); }
+.attach-circle:active:not(:disabled) { background: var(--surface-3); transform: scale(.97); }
+.attach-circle[aria-expanded="true"] { background: var(--surface-2); color: var(--accent); }
+.attach-circle:disabled { color: var(--muted); opacity: .5; }
+.dock-row:has(#promptInput:focus) .attach-circle,
+.attach-circle[aria-expanded="true"],
+.attach-circle:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.pill { flex: 1; min-width: 0; background: var(--surface); border-radius: 28px; padding: 4px 14px; display: grid; gap: 4px; transition: background .15s ease; }
+.pill:focus-within { background: var(--surface-2); }
+.pill:has(textarea:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pill textarea { width: 100%; min-width: 0; min-height: 44px; max-height: 200px; padding: 10px 2px; border: 0; outline: 0; resize: none; background: transparent; line-height: 1.5; }
+.pill textarea::placeholder { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 2px 2px; max-width: 100%; }
+.chips:empty { display: none; }
+.chipf { display: inline-flex; align-items: center; background: var(--surface-2); border-radius: 16px; overflow: hidden; font-size: .8125rem; max-width: 100%; }
+.pill:focus-within .chipf { background: var(--surface-3); }
+.chipf img { width: 44px; height: 44px; object-fit: cover; display: block; }
+.chipf .ext { width: 44px; height: 44px; display: grid; place-items: center; font-family: var(--f-mono); font-size: .6875rem; text-transform: uppercase; color: var(--muted); }
+.chipf .nm { padding: 0 4px 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+.chipf .nm:first-child { padding-left: 14px; }
+.send-circle { width: 52px; height: 52px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--muted); transition: background .15s ease, color .15s ease, transform .12s ease; }
+.send-circle:disabled { opacity: .55; }
+.send-circle.on { background: var(--accent); color: var(--accent-ink); }
+.send-circle.on:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.send-circle.on:active:not(:disabled) { transform: scale(.96); }
+.send-circle .ic.fill { fill: currentColor; stroke: none; }
+.dropzone { position: absolute; inset: 8px; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 82%, var(--accent-tint)); border-radius: 28px; font-weight: 600; font-size: 1.125rem; z-index: 5; pointer-events: none; }
+.chat.dragging .dropzone { display: grid; }
+.menu { position: fixed; z-index: 60; min-width: 200px; max-width: calc(100vw - 16px); padding: 8px; display: grid; gap: 2px; background: var(--surface-2); border-radius: 20px; box-shadow: 0 6px 28px rgba(0,0,0,.35); }
+.menu button { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 0 20px 0 16px; border: 0; border-radius: 14px; background: none; text-align: left; white-space: nowrap; }
+.menu button:hover, .menu button:focus-visible { background: var(--surface-3); }
+.menu button.danger { color: var(--danger); }
+.backdrop { position: fixed; inset: 0; z-index: 30; border: 0; padding: 0; background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.backdrop.open { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+.drawer { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(340px, 88vw); display: flex; flex-direction: column; background: var(--surface); border-radius: 0 28px 28px 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); transform: translateX(-105%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+.drawer.open { transform: none; visibility: visible; transition: transform .25s ease; }
+.drawer-top { padding: 8px 8px 0; }
+.drawer-new { padding: 8px 16px 12px; }
+.drawer-new .pillbtn { padding: 0 20px 0 16px; }
+.drawer h2 { padding: 8px 24px 4px; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.chatlist { list-style: none; margin: 0; padding: 0 12px 8px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; }
+.citem { display: flex; align-items: center; border-radius: 24px; min-width: 0; width: 100%; }
+.citem:hover { background: var(--surface-2); }
+.citem[aria-current="true"] { background: var(--accent-tint); }
+.citem .go { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px 0 16px; border: 0; background: none; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 24px; }
+.citem .more { color: var(--muted); flex: none; }
+.emptylist { padding: 8px 12px; color: var(--muted); font-size: .9375rem; }
+.drawer-foot { display: flex; align-items: center; gap: 4px; padding: 8px 12px 12px; }
+dialog { border: 0; border-radius: 28px; padding: 0; background: var(--surface); color: var(--ink); width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog.wide { width: min(1100px, calc(100vw - 24px)); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 0 24px; }
+.dlg-head h2 { font-size: 1.25rem; font-weight: 500; }
+.dlg-head form { margin: 0; }
+.dlg-body { padding: 12px 24px 8px; display: grid; gap: 22px; overflow-y: auto; max-height: calc(100dvh - 190px); }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px 20px; }
+.group { display: grid; gap: 8px; }
+.group h3 { font-size: .9375rem; font-weight: 600; }
+.lbl { font-weight: 600; font-size: .9375rem; }
+.hint { font-size: .875rem; color: var(--muted); }
+.field { width: 100%; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--surface-2); outline: 0; }
+.field:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.field::placeholder { color: var(--muted); }
+.keyrow { display: flex; gap: 4px; align-items: center; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.rowbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.testmsg { font-size: .875rem; padding: 10px 14px; border-radius: 14px; }
+.testmsg.ok { color: #22c55e; background: var(--ok-bg); font-weight: 600; }
+:root[data-theme="light"] .testmsg.ok { color: #15803d; }
+.testmsg.bad { color: var(--danger); background: var(--danger-bg); font-weight: 600; }
+details.adv summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: .9375rem; }
+details.adv > div { display: grid; gap: 8px; padding-bottom: 4px; }
+.toast { position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100; max-width: min(92vw, 520px); display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 16px; background: var(--ink); color: var(--bg); font-size: .9375rem; font-weight: 500; }
+.toast.error { background: var(--danger); color: var(--bg); }
+.toast button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 4px; }
+@media (max-width: 520px) {
+  .dock-row { gap: 8px; }
+  .attach-circle, .send-circle { width: 48px; height: 48px; }
+  .pill { border-radius: 24px; padding: 2px 12px; }
+  .fc-card { padding: 8px; border-radius: 20px; }
+  .fc-actions .pillbtn { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .caret { animation: none; } }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol>
+  <symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 3.6a1.7 1.7 0 0 1 2.4 2.4L12 14.8l-3.5 1 1-3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M8 11h6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-diagram" viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4M6.5 16v-2.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V16"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-5 4 5 4M16 8l5 4-5 4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <button type="button" class="ibtn" id="menuBtn" aria-label="Menu" title="Menu" aria-controls="drawer" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <h1 class="brand-title" id="chatTitle"></h1>
+    <button type="button" class="ibtn" id="newBtn" aria-label="Obrolan baru" title="Obrolan baru"><svg class="ic"><use href="#i-compose"/></svg></button>
+  </header>
+  <main class="chat" id="chat">
+    <div class="msgs" id="msgs" tabindex="0" role="log" aria-label="Percakapan" aria-live="off">
+      <div class="msgs-inner" id="msgsInner"></div>
+    </div>
+    <form class="dock" id="composer" novalidate>
+      <div class="dock-row">
+        <button type="button" class="attach-circle" id="plusBtn" aria-label="Lampirkan" title="Lampirkan" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <div class="pill" id="pill">
+          <div class="chips" id="chips" aria-label="Lampiran yang akan dikirim"></div>
+          <label for="promptInput" class="sr">Pesan</label>
+          <textarea id="promptInput" rows="1" placeholder="Sebaiknya kita mulai dari mana?" autocomplete="off"></textarea>
+        </div>
+        <button type="submit" class="send-circle" id="sendBtn" aria-label="Kirim" title="Kirim" disabled><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
+      <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,application/pdf,audio/*,text/*,.fprg,.md,.csv,.json,.xml,.py,.c,.cpp,.java,.js,.pas,.bas,.txt">
+      <input type="file" id="photoInput" multiple hidden accept="image/*,video/*">
+      <input type="file" id="cameraInput" hidden accept="image/*" capture="environment">
+    </form>
+    <div class="dropzone" aria-hidden="true">Lepas file untuk melampirkan</div>
+  </main>
+</div>
+
+<button type="button" class="backdrop" id="backdrop" aria-label="Tutup menu" tabindex="-1"></button>
+<aside class="drawer" id="drawer" aria-label="Riwayat obrolan" inert>
+  <div class="drawer-top"><button type="button" class="ibtn" id="drawerClose" aria-label="Tutup menu" title="Tutup menu"><svg class="ic"><use href="#i-menu"/></svg></button></div>
+  <div class="drawer-new"><button type="button" class="pillbtn" id="drawerNew"><svg class="ic"><use href="#i-compose"/></svg>Obrolan baru</button></div>
+  <h2>Terbaru</h2>
+  <ul class="chatlist" id="chatList"></ul>
+  <div class="drawer-foot">
+    <button type="button" class="ibtn" id="openSettings" aria-label="Pengaturan" title="Pengaturan"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button type="button" class="ibtn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema"><svg class="ic"><use href="#i-sun"/></svg></button>
+  </div>
+</aside>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" id="settingsForm">
+    <div class="dlg-head"><h2 id="settingsTitle">Pengaturan</h2><button class="ibtn" value="cancel" formnovalidate aria-label="Tutup" title="Tutup"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="dlg-body">
+      <div class="group">
+        <label class="lbl" for="keyInput">Gemini API key</label>
+        <div class="keyrow">
+          <input type="password" id="keyInput" class="field" autocomplete="off" spellcheck="false" placeholder="AIzaSy..." aria-describedby="keyHint">
+          <button type="button" class="ibtn" id="keyToggle" aria-label="Tampilkan kunci" title="Tampilkan kunci" aria-pressed="false"><svg class="ic"><use href="#i-eye"/></svg></button>
+        </div>
+        <label class="check" for="rememberKey"><input type="checkbox" id="rememberKey"> Ingat di perangkat ini (localStorage)</label>
+        <p class="hint" id="keyHint">Tanpa centang, kunci hanya hidup selama tab terbuka. Buat kunci di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>. Batasi kunci ke domain situs ini jika tersedia. Model dipilih otomatis sesuai kunci Anda.</p>
+        <div class="rowbtns"><button type="button" class="pillbtn" id="loadModels"><svg class="ic"><use href="#i-check"/></svg>Tes kunci</button></div>
+        <p class="testmsg" id="testMsg" role="status" hidden></p>
+      </div>
+      <details class="adv">
+        <summary>Lanjutan</summary>
+        <div>
+          <label class="lbl" for="modelInput">Model manual (opsional)</label>
+          <input type="text" id="modelInput" class="field" list="modelList" autocomplete="off" spellcheck="false" placeholder="Kosongkan untuk otomatis">
+          <datalist id="modelList"></datalist>
+          <p class="hint">Jika diisi, model ini dicoba lebih dulu. Model otomatis tetap menjadi cadangan.</p>
+        </div>
+      </details>
+      <div class="group">
+        <h3>Data di browser ini</h3>
+        <div class="rowbtns">
+          <button type="button" class="pillbtn" id="exportAll">Ekspor semua</button>
+          <button type="button" class="pillbtn" id="importBtn">Impor</button>
+          <input type="file" id="importInput" accept="application/json,.json" hidden>
+        </div>
+        <div class="rowbtns">
+          <button type="button" class="pillbtn danger" id="wipeChats">Hapus semua obrolan</button>
+          <button type="button" class="pillbtn danger" id="wipeKey">Hapus API key</button>
+        </div>
+        <p class="hint" id="storageNote"></p>
+      </div>
+    </div>
+    <div class="dlg-foot"><button class="pillbtn primary" value="save" id="saveSettings">Simpan</button></div>
+  </form>
+</dialog>
+
+<dialog id="preview" class="wide" aria-labelledby="previewTitle">
+  <div class="dlg-head"><h2 id="previewTitle">Pratinjau</h2><form method="dialog"><button class="ibtn" aria-label="Tutup" title="Tutup"><svg class="ic"><use href="#i-close"/></svg></button></form></div>
+  <div id="previewBody"></div>
+  <div class="preview-actions" id="previewActions"></div>
+</dialog>
+
+<dialog id="viewer" class="wide" aria-labelledby="viewerTitle">
+  <div class="dlg-head"><h2 id="viewerTitle">Flowchart</h2><form method="dialog"><button class="ibtn" aria-label="Tutup" title="Tutup"><svg class="ic"><use href="#i-close"/></svg></button></form></div>
+  <div id="viewerBody" style="padding:8px 16px 16px"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ========================= Fprg ========================= */
+const Fprg = (function () {
+  const TYPES = ['Integer', 'Real', 'String', 'Boolean'];
+  const KEYWORDS = new Set(['and','or','not','mod','true','false','pi']);
+  const BUILTINS = new Set(['abs','ceiling','floor','int','log','max','min','random','round','sign','sqrt','sin','cos','tan','arcsin','arccos','arctan','length','substring','find','char','ascii','tochar','tointeger','toreal','tostring','toupper','tolower','rtrim','ltrim','trim']);
+  const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+  const kids = (el, tag) => el ? Array.from(el.children).filter(c => !tag || c.tagName === tag) : [];
+  const kid = (el, tag) => kids(el, tag)[0] || null;
+  const attr = (el, n) => (el && el.getAttribute(n)) || '';
+
+  function splitSegments(text) {
+    const lines = String(text).split('\n');
+    const segs = [];
+    let buf = [], inFence = false, lang = '';
+    const flushText = () => { if (buf.length) { segs.push({ type:'text', text: buf.join('\n') }); buf = []; } };
+    for (const line of lines) {
+      const m = line.match(/^\s{0,3}```\s*([\w-]*)\s*$/);
+      if (!inFence && m) { flushText(); inFence = true; lang = m[1].toLowerCase(); buf = []; continue; }
+      if (inFence && /^\s{0,3}```\s*$/.test(line)) {
+        const code = buf.join('\n');
+        segs.push({ type:'code', lang, code, closed:true, flow: isFlow(lang, code) });
+        buf = []; inFence = false; continue;
+      }
+      buf.push(line);
+    }
+    if (inFence) { const code = buf.join('\n'); segs.push({ type:'code', lang, code, closed:false, flow: isFlow(lang, code) }); }
+    else flushText();
+    if (!segs.some(s => s.type === 'code' && s.flow)) {
+      const full = String(text);
+      const a = full.indexOf('<?xml'), b = full.lastIndexOf('</flowgorithm>');
+      if (a >= 0 && b > a) {
+        const xml = full.slice(a, b + '</flowgorithm>'.length);
+        return [
+          { type:'text', text: full.slice(0, a).trim() },
+          { type:'code', lang:'fprg', code: xml, closed:true, flow:true },
+          { type:'text', text: full.slice(b + 14).trim() }
+        ].filter(s => s.type === 'code' || s.text);
+      }
+    }
+    return segs;
+  }
+  function isFlow(lang, code) { return lang === 'fprg' || ((lang === 'xml' || lang === '') && /<flowgorithm[\s>]/.test(code)); }
+
+  function parse(src) {
+    const doc = new DOMParser().parseFromString(src, 'application/xml');
+    const pe = doc.getElementsByTagName('parsererror')[0];
+    if (pe) {
+      const t = pe.textContent || '';
+      const m = t.match(/error on line (\d+) at column (\d+): ([^\n]*)/i);
+      return { error: m ? 'XML tidak valid. Baris ' + m[1] + ', kolom ' + m[2] + ': ' + m[3].replace(/Below is.*$/i, '').trim() : 'XML tidak valid: ' + t.replace(/\s+/g, ' ').slice(0, 160) };
+    }
+    if (!doc.documentElement || doc.documentElement.tagName !== 'flowgorithm') return { error: 'Elemen akar harus <flowgorithm>.' };
+    return { doc };
+  }
+
+  function repairAttrs(src) {
+    let out = '', i = 0;
+    const n = src.length;
+    const endRe = /^"\s*(?:\/?>|[A-Za-z_:][\w:.-]*\s*=\s*")/;
+    while (i < n) {
+      const lt = src.indexOf('<', i);
+      if (lt < 0) { out += src.slice(i); break; }
+      out += src.slice(i, lt); i = lt;
+      if (!/[A-Za-z]/.test(src[i+1] || '')) { const gt = src.indexOf('>', i); const end = gt < 0 ? n : gt + 1; out += src.slice(i, end); i = end; continue; }
+      let j = i + 1;
+      while (j < n && /[\w:.-]/.test(src[j])) j++;
+      out += src.slice(i, j); i = j;
+      for (;;) {
+        const ws = src.slice(i).match(/^\s*/)[0]; out += ws; i += ws.length;
+        if (src[i] === '/' || src[i] === '>' || i >= n) break;
+        const nm = src.slice(i).match(/^[\w:.-]+\s*=\s*"/);
+        if (!nm) break;
+        out += nm[0]; i += nm[0].length;
+        let k = i;
+        while (k < n && !(src[k] === '"' && endRe.test(src.slice(k, k + 200)))) k++;
+        let val = src.slice(i, k);
+        val = val.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        out += val + '"'; i = k + 1;
+      }
+      const close = src.slice(i).match(/^\/?>/);
+      if (close) { out += close[0]; i += close[0].length; }
+    }
+    return out;
+  }
+
+  function savedStamp() {
+    const d = new Date(), p = x => String(x).padStart(2, '0');
+    let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(h) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' ' + ap;
+  }
+  function normalizeDoc(doc, notes) {
+    const root = doc.documentElement;
+    if (root.getAttribute('fileversion') !== '3.0') { root.setAttribute('fileversion', '3.0'); notes.push('Atribut fileversion disetel ke 3.0.'); }
+    let attrs = kid(root, 'attributes');
+    if (!attrs) { attrs = doc.createElement('attributes'); root.insertBefore(attrs, root.firstChild); }
+    const ensure = (name, val) => {
+      if (!kids(attrs, 'attribute').some(a => a.getAttribute('name') === name)) {
+        const a = doc.createElement('attribute'); a.setAttribute('name', name); a.setAttribute('value', val); attrs.appendChild(a);
+      }
+    };
+    ensure('name','Flowchart'); ensure('authors','FPRG Builder'); ensure('about',''); ensure('saved', savedStamp());
+    kids(root, 'function').forEach(fn => {
+      if (!fn.hasAttribute('type')) fn.setAttribute('type','None');
+      if (!fn.hasAttribute('variable')) fn.setAttribute('variable','');
+      if (!kid(fn, 'parameters')) { const p = doc.createElement('parameters'); const b0 = kid(fn, 'body'); fn.insertBefore(p, b0); }
+      let body = kid(fn, 'body');
+      if (!body) { body = doc.createElement('body'); fn.appendChild(body); }
+      normBlock(body, doc, notes);
+    });
+  }
+  function normBlock(parent, doc, notes) {
+    kids(parent).forEach(el => {
+      const t = el.tagName;
+      if (t === 'declare') {
+        if (el.hasAttribute('variables') && !el.hasAttribute('name')) { el.setAttribute('name', el.getAttribute('variables')); notes.push('Atribut variables pada <declare> diganti name.'); }
+        el.removeAttribute('variables');
+        const ty = el.getAttribute('type') || '';
+        const fixed = TYPES.find(x => x.toLowerCase() === ty.toLowerCase());
+        if (fixed && fixed !== ty) el.setAttribute('type', fixed);
+        const nm = (el.getAttribute('name') || '').split(',').map(s => s.trim()).filter(Boolean).join(', ');
+        el.setAttribute('name', nm);
+        if (!el.hasAttribute('array')) el.setAttribute('array','False');
+        else el.setAttribute('array', /^true$/i.test(el.getAttribute('array')) ? 'True' : 'False');
+        if (!el.hasAttribute('size')) el.setAttribute('size','');
+      } else if (t === 'output') {
+        if (!el.hasAttribute('newline')) el.setAttribute('newline','True');
+        else el.setAttribute('newline', /^false$/i.test(el.getAttribute('newline')) ? 'False' : 'True');
+      } else if (t === 'if') {
+        let th = kid(el, 'then'), el2 = kid(el, 'else');
+        if (!th) { th = doc.createElement('then'); el.insertBefore(th, el.firstChild); }
+        if (!el2) { el2 = doc.createElement('else'); el.appendChild(el2); }
+        if (th.nextSibling !== el2 && el.lastElementChild !== el2) el.appendChild(el2);
+        normBlock(th, doc, notes); normBlock(el2, doc, notes);
+      } else if (t === 'while' || t === 'for' || t === 'do') {
+        kids(el, 'body').forEach(b => {
+          while (b.firstChild) el.insertBefore(b.firstChild, b);
+          el.removeChild(b); notes.push('Tag <body> di dalam <' + t + '> dilepas (Flowgorithm menaruh isi loop langsung di bawah tag loop).');
+        });
+        if (t === 'for') {
+          if (!el.hasAttribute('direction')) el.setAttribute('direction','inc');
+          if (!el.hasAttribute('step')) el.setAttribute('step','1');
+        }
+        normBlock(el, doc, notes);
+      }
+    });
+  }
+  const escAttr = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function ser(node, d) {
+    const ind = '    '.repeat(d), tag = node.tagName;
+    const order = { declare:['name','type','array','size'], for:['variable','start','end','direction','step'], function:['name','type','variable'] }[tag];
+    const attrList = Array.from(node.attributes);
+    if (order) attrList.sort((a, b) => (order.indexOf(a.name) + 99) % 99 - (order.indexOf(b.name) + 99) % 99);
+    const at = attrList.map(a => ' ' + a.name + '="' + escAttr(a.value) + '"').join('');
+    const ch = kids(node);
+    if (!ch.length) return ind + '<' + tag + at + '/>';
+    return ind + '<' + tag + at + '>\n' + ch.map(c => ser(c, d + 1)).join('\n') + '\n' + ind + '</' + tag + '>';
+  }
+  const serialize = doc => '<?xml version="1.0"?>\n' + ser(doc.documentElement, 0) + '\n';
+
+  function lint(doc) {
+    const errors = [], warnings = [];
+    const E = (text, where) => errors.push({ text, where }), W = (text, where) => warnings.push({ text, where });
+    const root = doc.documentElement, fns = kids(root, 'function');
+    const userFns = new Set(fns.map(f => attr(f, 'name').toLowerCase()));
+    if (!fns.length) E('Tidak ada <function>.', '');
+    else if (!userFns.has('main')) E('Tidak ada fungsi Main.', '');
+    const checkExpr = (expr, ctx, where, what) => {
+      let s = String(expr);
+      const q = s.replace(/"(?:[^"]|"")*"/g, '""');
+      if ((q.match(/"/g) || []).length % 2) E('Tanda kutip tidak berpasangan di ' + what + ': ' + expr, where);
+      let depth = 0, bad = false;
+      for (const ch of q.replace(/""/g, '')) { if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth < 0) bad = true; } }
+      if (depth !== 0 || bad) E('Tanda kurung tidak seimbang di ' + what + ': ' + expr, where);
+      const bare = q.replace(/""/g, ' ').replace(/\b\d+(\.\d+)?([eE][+-]?\d+)?\b/g, ' ');
+      const re = /([A-Za-z_][A-Za-z0-9_]*)(\s*\()?/g; let m;
+      while ((m = re.exec(bare))) {
+        const id = m[1].toLowerCase();
+        if (KEYWORDS.has(id)) continue;
+        if (m[2]) { if (!BUILTINS.has(id) && !userFns.has(id)) W('Fungsi "' + m[1] + '" tidak dikenal sebagai fungsi bawaan atau fungsi buatan.', where); continue; }
+        if (!ctx.declared.has(id)) E('Variabel "' + m[1] + '" dipakai sebelum dideklarasikan (' + what + ').', where);
+      }
+      return q;
+    };
+    const baseName = v => String(v).split('[')[0].trim();
+    const litType = e => {
+      e = e.trim();
+      if (/^"(?:[^"]|"")*"$/.test(e)) return 'String';
+      if (/^-?\d+$/.test(e)) return 'Integer';
+      if (/^-?\d*\.\d+$/.test(e)) return 'Real';
+      if (/^(true|false)$/i.test(e)) return 'Boolean';
+      return null;
+    };
+    const walk = (parent, ctx, where) => {
+      const list = kids(parent);
+      list.forEach((el, idx) => {
+        const t = el.tagName, w = where + ' > ' + t;
+        switch (t) {
+          case 'declare': {
+            const ty = attr(el, 'type');
+            if (!TYPES.includes(ty)) E('Tipe "' + ty + '" tidak valid pada <declare>. Gunakan Integer, Real, String, atau Boolean.', w);
+            const names = attr(el, 'name').split(',').map(s => s.trim()).filter(Boolean);
+            if (!names.length) E('<declare> tanpa nama variabel.', w);
+            names.forEach(n => {
+              if (!NAME_RE.test(n)) E('Nama variabel "' + n + '" tidak valid (huruf, angka, garis bawah; tidak diawali angka).', w);
+              if (ctx.declared.has(n.toLowerCase())) E('Variabel "' + n + '" dideklarasikan lebih dari sekali.', w);
+              ctx.declared.set(n.toLowerCase(), ty);
+            });
+            if (attr(el,'array') === 'True' && !attr(el,'size')) W('Array tanpa size pada <declare>.', w);
+            break;
+          }
+          case 'input': {
+            const v = attr(el, 'variable');
+            if (!ctx.declared.has(baseName(v).toLowerCase())) E('Variabel "' + v + '" di <input> belum dideklarasikan.', w);
+            const prev = list[idx - 1];
+            if (!prev || prev.tagName !== 'output') W('<input variable="' + v + '"> tidak didahului <output> berisi pertanyaan.', w);
+            break;
+          }
+          case 'output': checkExpr(attr(el,'expression'), ctx, w, '<output>'); break;
+          case 'assign': {
+            const v = attr(el,'variable'), ex = attr(el,'expression');
+            const ty = ctx.declared.get(baseName(v).toLowerCase());
+            if (!ctx.declared.has(baseName(v).toLowerCase())) E('Variabel "' + v + '" di <assign> belum dideklarasikan.', w);
+            if (!ex.trim()) E('<assign> untuk "' + v + '" tanpa ekspresi.', w);
+            else {
+              checkExpr(ex, ctx, w, '<assign>');
+              const lt = litType(ex);
+              if (ty && lt && lt !== ty && !(ty === 'Real' && lt === 'Integer')) W('Nilai ' + lt + ' diberikan ke variabel ' + ty + ' "' + v + '".', w);
+            }
+            break;
+          }
+          case 'call': checkExpr(attr(el,'expression'), ctx, w, '<call>'); break;
+          case 'if': case 'while': case 'do': {
+            const ex = attr(el,'expression');
+            if (!ex.trim()) E('<' + t + '> tanpa ekspresi kondisi.', w);
+            else {
+              const q = checkExpr(ex, ctx, w, '<' + t + '>');
+              if (/(^|[^=!<>])=($|[^=])/.test(q)) W('Kondisi memakai "=" tunggal. Untuk perbandingan gunakan "==".', w);
+            }
+            if (t === 'if') { walk(kid(el,'then'), ctx, w + ' > then'); walk(kid(el,'else'), ctx, w + ' > else'); }
+            else walk(el, ctx, w);
+            break;
+          }
+          case 'for': {
+            const v = attr(el,'variable');
+            if (!ctx.declared.has(baseName(v).toLowerCase())) E('Variabel loop "' + v + '" belum dideklarasikan.', w);
+            ['start','end','step'].forEach(a => { if (!attr(el,a).trim()) E('<for> tanpa atribut ' + a + '.', w); else checkExpr(attr(el,a), ctx, w, '<for ' + a + '>'); });
+            if (!['inc','dec'].includes(attr(el,'direction'))) W('direction pada <for> sebaiknya inc atau dec.', w);
+            walk(el, ctx, w);
+            break;
+          }
+          case 'comment': break;
+          default: E('Tag <' + t + '> tidak dikenal di dalam body.', w);
+        }
+      });
+    };
+    fns.forEach(fn => {
+      const name = attr(fn,'name') || '(tanpa nama)';
+      const ctx = { declared: new Map() };
+      kids(kid(fn,'parameters'), 'parameter').forEach(p => ctx.declared.set(attr(p,'name').toLowerCase(), attr(p,'type')));
+      const rv = attr(fn,'variable');
+      if (attr(fn,'type') !== 'None' && rv) ctx.declared.set(rv.toLowerCase(), attr(fn,'type'));
+      walk(kid(fn,'body'), ctx, name);
+    });
+    return { errors, warnings };
+  }
+
+  const FONT = '13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  const LH = 17, PADX = 14, PADY = 9, GAP = 28;
+  let MEASURE = s => s.length * 7.3;
+  const EMPTY = () => ({ w: 0, h: 0, cx: 0, items: [], empty: true });
+  const shift = (items, dx, dy) => items.map(it => {
+    const c = Object.assign({}, it);
+    if (c.pts) c.pts = c.pts.map(p => [p[0]+dx, p[1]+dy]);
+    if ('x' in c) c.x += dx;
+    if ('y' in c) c.y += dy;
+    return c;
+  });
+  const line = (pts, arrow) => ({ k:'line', pts, arrow: !!arrow });
+  const label = (x, y, s, anchor) => ({ k:'label', x, y, s, anchor });
+  function wrapText(str, maxPx) {
+    const words = String(str).split(/\s+/).filter(Boolean);
+    const lines = []; let cur = '';
+    const push = () => { if (cur) { lines.push(cur); cur = ''; } };
+    for (let w of words) {
+      while (MEASURE(w) > maxPx && w.length > 4) {
+        let k = w.length; while (k > 1 && MEASURE(w.slice(0, k)) > maxPx) k--;
+        push(); lines.push(w.slice(0, k)); w = w.slice(k);
+      }
+      const t = cur ? cur + ' ' + w : w;
+      if (MEASURE(t) <= maxPx) cur = t; else { push(); cur = w; }
+    }
+    push();
+    return lines.length ? lines : [''];
+  }
+  const widest = lines => Math.max.apply(null, lines.map(l => MEASURE(l)).concat([0]));
+  function box(kind, text) {
+    const lines = wrapText(text, 250), tw = widest(lines);
+    const extra = kind === 'io' ? 26 : 0;
+    const w = Math.max(tw + 2*PADX + extra, kind === 'term' ? 84 : 76), h = Math.max(lines.length * LH + 2*PADY, 38);
+    const items = [];
+    if (kind === 'term') items.push({ k:'rect', x:0, y:0, w, h, rx: h/2, cls:'fc-term' });
+    else if (kind === 'io') { const s = 12; items.push({ k:'poly', pts:[[s,0],[w,0],[w-s,h],[0,h]], cls:'fc-io' }); }
+    else items.push({ k:'rect', x:0, y:0, w, h, rx:3, cls:'fc-box' });
+    if (kind === 'call') { items.push({ k:'line', pts:[[9,0],[9,h]], arrow:false }); items.push({ k:'line', pts:[[w-9,0],[w-9,h]], arrow:false }); }
+    items.push({ k:'text', x: w/2, y: h/2, lines, cls: kind === 'term' ? 'fc-term-text' : 'fc-text', anchor:'middle' });
+    return { w, h, cx: w/2, items };
+  }
+  function diamond(text) {
+    const lines = wrapText(text, 190), tw = widest(lines), th = lines.length * LH;
+    const b = Math.max(30, th/2 + 20), a = (tw/2) / (1 - th/(2*b)) + 8, w = Math.max(2*a, 96), h = 2*b;
+    return { w, h, cx: w/2, items: [{ k:'poly', pts:[[w/2,0],[w,h/2],[w/2,h],[0,h/2]], cls:'fc-dec' }, { k:'text', x:w/2, y:h/2, lines, cls:'fc-text', anchor:'middle' }] };
+  }
+  function hexagon(text) {
+    const lines = wrapText(text, 230), tw = widest(lines), s = 18;
+    const w = Math.max(tw + 2*PADX + 2*s, 110), h = Math.max(lines.length * LH + 2*PADY + 8, 42);
+    return { w, h, cx: w/2, items: [{ k:'poly', pts:[[0,h/2],[s,0],[w-s,0],[w,h/2],[w-s,h],[s,h]], cls:'fc-dec' }, { k:'text', x:w/2, y:h/2, lines, cls:'fc-text', anchor:'middle' }] };
+  }
+  function seq(nodes) {
+    nodes = nodes.filter(n => n && !n.empty);
+    if (!nodes.length) return EMPTY();
+    const CX = Math.max.apply(null, nodes.map(n => n.cx));
+    const right = Math.max.apply(null, nodes.map(n => n.w - n.cx));
+    let y = 0; const items = [];
+    nodes.forEach((n, i) => {
+      if (i > 0) { items.push(line([[CX, y], [CX, y + GAP]], true)); y += GAP; }
+      items.push.apply(items, shift(n.items, CX - n.cx, y)); y += n.h;
+    });
+    return { w: CX + right, h: y, cx: CX, items };
+  }
+  const blockSeq = parent => seq(kids(parent).map(stmtNode));
+  function ifNode(el) {
+    const d = diamond(attr(el,'expression'));
+    const T = blockSeq(kid(el,'then')), E2 = blockSeq(kid(el,'else'));
+    const vT = T.empty ? { w:20, cx:10 } : T, vE = E2.empty ? { w:20, cx:10 } : E2;
+    const a = d.w/2, gap = Math.max(36, 2*a + 12 - (vT.w - vT.cx) - vE.cx);
+    const Lcx = vT.cx, Rcx = vT.w + gap + vE.cx, mid = (Lcx + Rcx)/2, W = vT.w + gap + vE.w;
+    const cy = d.h/2, yB = d.h + GAP;
+    const yBottom = yB + Math.max(T.empty ? 0 : T.h, E2.empty ? 0 : E2.h), yJoin = yBottom + 22;
+    const items = shift(d.items, mid - a, 0);
+    items.push(line([[mid-a, cy], [Lcx, cy], [Lcx, T.empty ? yJoin : yB]], !T.empty));
+    if (!T.empty) { items.push.apply(items, shift(T.items, Lcx - T.cx, yB)); items.push(line([[Lcx, yB + T.h], [Lcx, yJoin]], false)); }
+    items.push(line([[mid+a, cy], [Rcx, cy], [Rcx, E2.empty ? yJoin : yB]], !E2.empty));
+    if (!E2.empty) { items.push.apply(items, shift(E2.items, Rcx - E2.cx, yB)); items.push(line([[Rcx, yB + E2.h], [Rcx, yJoin]], false)); }
+    items.push(line([[Lcx, yJoin], [Rcx, yJoin]], false));
+    items.push(label(Lcx - 6, cy + 18, 'Ya','end'), label(Rcx + 6, cy + 18, 'Tidak','start'));
+    return { w: W, h: yJoin, cx: mid, items };
+  }
+  function loopNode(el, headText, hex) {
+    const H = hex ? hexagon(headText) : diamond(headText), B = blockSeq(el);
+    const lm = 36, rm = 36;
+    const left = Math.max(H.cx, B.empty ? 0 : B.cx), right = Math.max(H.w - H.cx, B.empty ? 0 : B.w - B.cx);
+    const CX = lm + left, W = CX + right + rm, hx = CX - H.cx, cy = H.h/2;
+    const yB = H.h + GAP, bh = B.empty ? 0 : B.h, yLoop = yB + bh + 24, yExit = yLoop + 28;
+    const xL = CX - left - 18, xR = CX + right + 18;
+    const items = shift(H.items, hx, 0);
+    if (!B.empty) {
+      items.push(line([[CX, H.h], [CX, yB]], true));
+      items.push.apply(items, shift(B.items, CX - B.cx, yB));
+      items.push(line([[CX, yB + bh], [CX, yLoop], [xL, yLoop], [xL, cy], [hx, cy]], true));
+    } else items.push(line([[CX, H.h], [CX, yLoop], [xL, yLoop], [xL, cy], [hx, cy]], true));
+    items.push(line([[hx + H.w, cy], [xR, cy], [xR, yExit], [CX, yExit]], false));
+    items.push(label(CX + 7, H.h + 18, 'Ya','start'), label(hx + H.w + 6, cy - 6, 'Tidak','start'));
+    return { w: W, h: yExit, cx: CX, items };
+  }
+  function doNode(el) {
+    const B = blockSeq(el), D = diamond(attr(el,'expression'));
+    const lm = 36, rm = 36, left = Math.max(D.cx, B.empty ? 0 : B.cx), right = Math.max(D.w - D.cx, B.empty ? 0 : B.w - B.cx);
+    const CX = lm + left, W = CX + right + rm, yB = 24, bh = B.empty ? 0 : B.h, yD = yB + bh + GAP;
+    const items = [line([[CX, 0], [CX, yB]], true)];
+    if (!B.empty) items.push.apply(items, shift(B.items, CX - B.cx, yB));
+    items.push(line([[CX, yB + bh], [CX, yD]], true));
+    items.push.apply(items, shift(D.items, CX - D.cx, yD));
+    const dcy = yD + D.h/2, xL = CX - left - 18, h = yD + D.h + 26;
+    items.push(line([[CX - D.cx, dcy], [xL, dcy], [xL, 10], [CX, 10]], false));
+    items.push(line([[CX, yD + D.h], [CX, h]], false));
+    items.push(label(CX - D.cx - 8, dcy - 9, 'Ya','end'), label(CX + 7, yD + D.h + 16, 'Tidak','start'));
+    return { w: W, h, cx: CX, items };
+  }
+  function stmtNode(el) {
+    const t = el.tagName;
+    switch (t) {
+      case 'declare': { const arr = attr(el,'array') === 'True' ? '[' + attr(el,'size') + ']' : ''; return box('box','Declare ' + attr(el,'name') + arr + ' As ' + attr(el,'type')); }
+      case 'input': return box('io','Input ' + attr(el,'variable'));
+      case 'output': return box('io','Output ' + attr(el,'expression'));
+      case 'assign': return box('box', attr(el,'variable') + ' = ' + attr(el,'expression'));
+      case 'call': return box('call','Call ' + attr(el,'expression'));
+      case 'if': return ifNode(el);
+      case 'while': return loopNode(el, attr(el,'expression'), false);
+      case 'for': { const st = attr(el,'step'); const dec = attr(el,'direction') === 'dec'; return loopNode(el, attr(el,'variable') + ' = ' + attr(el,'start') + (dec ? ' down to ' : ' to ') + attr(el,'end') + (st && st !== '1' ? ' step ' + st : ''), true); }
+      case 'do': return doNode(el);
+      case 'comment': return null;
+      default: return box('box','<' + t + '>');
+    }
+  }
+  function buildFunction(fn) {
+    const name = attr(fn,'name') || 'Main';
+    const params = kids(kid(fn,'parameters'),'parameter').map(p => attr(p,'name')).filter(Boolean).join(', ');
+    const rv = attr(fn,'variable'), ty = attr(fn,'type');
+    const nodes = [box('term', params ? name + '(' + params + ')' : name)].concat(kids(kid(fn,'body')).map(stmtNode), [box('term', ty !== 'None' && rv ? 'Return ' + rv : 'End')]);
+    return seq(nodes);
+  }
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const f1 = n => Math.round(n * 10) / 10;
+  let svgSeq = 0;
+  function drawItems(items, markerId) {
+    return items.map(it => {
+      switch (it.k) {
+        case 'rect': return '<rect x="' + f1(it.x) + '" y="' + f1(it.y) + '" width="' + f1(it.w) + '" height="' + f1(it.h) + '" rx="' + f1(it.rx) + '" class="' + it.cls + '"/>';
+        case 'poly': return '<polygon points="' + it.pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" class="' + it.cls + '"/>';
+        case 'line': return '<polyline points="' + it.pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" class="fc-line"' + (it.arrow ? ' marker-end="url(#' + markerId + ')"' : '') + '/>';
+        case 'text': { const n = it.lines.length, y0 = it.y - (n-1)*LH/2 + 4.6;
+          return '<text class="' + it.cls + '" text-anchor="' + it.anchor + '">' + it.lines.map((l, i) => '<tspan x="' + f1(it.x) + '" y="' + f1(y0 + i*LH) + '">' + esc(l) + '</tspan>').join('') + '</text>'; }
+        case 'label': return '<text class="fc-label" x="' + f1(it.x) + '" y="' + f1(it.y) + '" text-anchor="' + it.anchor + '">' + esc(it.s) + '</text>';
+        default: return '';
+      }
+    }).join('');
+  }
+  function render(doc, measure) {
+    if (measure) MEASURE = measure;
+    const fns = kids(doc.documentElement,'function');
+    fns.sort((a, b) => (attr(b,'name').toLowerCase() === 'main') - (attr(a,'name').toLowerCase() === 'main'));
+    const nodes = fns.map(buildFunction), M = 30, GX = 80;
+    let x = M, H = 0; const items = [];
+    nodes.forEach(n => { items.push.apply(items, shift(n.items, x, M)); x += n.w + GX; H = Math.max(H, n.h); });
+    const W = Math.ceil(x - GX + M), Ht = Math.ceil(H + 2*M), mid = 'fc-ah-' + (++svgSeq);
+    const inner = '<defs><marker id="' + mid + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fc-ah"/></marker></defs>' + drawItems(items, mid);
+    return { inner, w: W, h: Ht };
+  }
+  function cssText(v) {
+    return '.fc-box{fill:' + v.fill + ';stroke:' + v.line + ';stroke-width:1.5}.fc-io{fill:' + v.io + ';stroke:' + v.line + ';stroke-width:1.5}.fc-dec{fill:' + v.dec + ';stroke:' + v.acc + ';stroke-width:2}.fc-term{fill:' + v.acc + ';stroke:' + v.acc + ';stroke-width:1.5}.fc-line{fill:none;stroke:' + v.line + ';stroke-width:1.5}.fc-ah{fill:' + v.line + '}.fc-text{fill:' + v.text + ';font:' + FONT + '}.fc-term-text{fill:' + v.accInk + ';font:700 ' + FONT + '}.fc-label{fill:' + v.muted + ';font:700 12px system-ui,Arial,sans-serif}';
+  }
+  const LIGHT = { fill:'#ffffff', io:'#f0f0f0', dec:'#f8e3e3', acc:'#c81e1e', accInk:'#ffffff', line:'#111111', text:'#111111', muted:'#595959' };
+  function standalone(r, title) {
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + r.w + '" height="' + r.h + '" viewBox="0 0 ' + r.w + ' ' + r.h + '"><title>' + esc(title || 'Flowchart') + '</title><style>' + cssText(LIGHT) + '</style><rect width="100%" height="100%" fill="#ffffff"/>' + r.inner + '</svg>\n';
+  }
+  function pageSvg(r, title) {
+    return '<svg class="fc-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc('Diagram flowchart ' + (title || '')) + '" width="' + r.w + '" height="' + r.h + '" viewBox="0 0 ' + r.w + ' ' + r.h + '"><title>' + esc(title || 'Flowchart') + '</title>' + r.inner + '</svg>';
+  }
+  function process(raw, measure) {
+    const notes = [];
+    let src = String(raw).trim();
+    let p = parse(src);
+    if (p.error) {
+      const fixed = repairAttrs(src);
+      if (fixed !== src) { const p2 = parse(fixed); if (!p2.error) { p = p2; src = fixed; notes.push('Karakter khusus di atribut (kutip, &, <, >) diperbaiki otomatis.'); } }
+    }
+    if (p.error) return { fatal: p.error, errors: [{ text: p.error, where: '' }], warnings: [], notes, xml: raw, render: null, name: '' };
+    normalizeDoc(p.doc, notes);
+    const xml = serialize(p.doc), rep = lint(p.doc);
+    let rendered = null;
+    try { rendered = render(p.doc, measure); } catch (e) { rep.warnings.push({ text: 'Diagram gagal digambar: ' + e.message, where: '' }); }
+    const nameAttr = kids(kid(p.doc.documentElement,'attributes'),'attribute').find(a => a.getAttribute('name') === 'name');
+    return { fatal: null, errors: rep.errors, warnings: rep.warnings, notes, xml, render: rendered, name: nameAttr ? nameAttr.getAttribute('value') : '' };
+  }
+  return { splitSegments, process, standalone, pageSvg, cssText, repairAttrs, parse, TYPES };
+})();
+window.Fprg = Fprg;
+
+/* ========================= Prompt & API ========================= */
+const FENCE = '`'.repeat(3);
+const SAMPLE_XML = [
+  '<?xml version="1.0"?>',
+  '<flowgorithm fileversion="3.0">',
+  '    <attributes>',
+  '        <attribute name="name" value="Total bilangan genap"/>',
+  '        <attribute name="authors" value="FPRG Builder"/>',
+  '        <attribute name="about" value="Menjumlahkan bilangan genap dari 1 sampai batas atas"/>',
+  '    </attributes>',
+  '    <function name="Main" type="None" variable="">',
+  '        <parameters/>',
+  '        <body>',
+  '            <declare name="n, i, total" type="Integer" array="False" size=""/>',
+  '            <assign variable="total" expression="0"/>',
+  '            <output expression="&quot;Masukkan batas atas: &quot;" newline="True"/>',
+  '            <input variable="n"/>',
+  '            <for variable="i" start="1" end="n" direction="inc" step="1">',
+  '                <if expression="i Mod 2 == 0">',
+  '                    <then>',
+  '                        <assign variable="total" expression="total + i"/>',
+  '                    </then>',
+  '                    <else/>',
+  '                </if>',
+  '            </for>',
+  '            <output expression="&quot;Total bilangan genap: &quot; &amp; total" newline="True"/>',
+  '        </body>',
+  '    </function>',
+  '</flowgorithm>'
+].join('\n');
+
+const SYSTEM_PROMPT = [
+  'Kamu asisten yang membantu pengguna merancang algoritma dan membuat file Flowgorithm (.fprg). Kamu juga boleh mengobrol, menjelaskan konsep, memeriksa logika, dan menjawab pertanyaan lain.',
+  '',
+  'GAYA JAWABAN',
+  '- Ringkas, padat, langsung ke inti. Pragmatis dan utilitarian, tanpa basa-basi pembuka atau penutup',
+  '- Bahasa level 1, natural, sehari-hari. Ikuti bahasa pengguna (Indonesia atau Inggris)',
+  '- Kalimat pendek. Minim tanda baca. Kalimat pendek tidak diakhiri titik',
+  '- Tanpa emoji. Tanpa dekorasi simbol seperti === atau --- atau *** atau garis pemisah, baik di teks jawaban maupun di string Output flowchart',
+  '- Jangan mengulang permintaan pengguna. Jangan menjelaskan hal yang tidak ditanya',
+  '',
+  'KAPAN MEMBUAT FLOWCHART',
+  '- Jika pengguna meminta flowchart, algoritma, atau file .fprg baru, atau meminta revisi, sertakan TEPAT SATU blok kode berpagar berlabel fprg (' + FENCE + 'fprg ... ' + FENCE + ') berisi dokumen XML LENGKAP. Revisi selalu mengirim ulang dokumen utuh dengan perubahan sudah diterapkan, bukan potongan atau diff. kalau topiknya berupa data bertingkat, daftar kategori, atau relasi (kayak silsilah, struktur menu, atau klasifikasi), jangan cuma ditumpuk <output> lurus, tapi rancang sebagai alur interaktif pakai pilihan/variabel, percabangan (if), atau perulangan (while/for) biar alurnya bermakna.',
+  '- Di luar blok, cukup 1 sampai 2 kalimat pendek: apa yang dibuat atau diubah, dan asumsi bila ada. Jangan menaruh XML di luar blok fprg.',
+  '- Jika permintaan kurang jelas tetapi masih bisa dikerjakan, buat versi terbaik dan sebutkan asumsimu. Bertanya balik hanya jika tanpa jawabannya hasil pasti salah.',
+  '- Jika pengguna hanya bertanya atau mengobrol, jawab biasa tanpa blok fprg.',
+  '- Jika ada gambar, video, audio, atau dokumen (flowchart, pseudocode, soal, tulisan tangan), baca isinya lalu terjemahkan ke .fprg. Jika ada file .fprg lampiran, anggap itu dokumen yang akan direvisi.',
+  '- Aplikasi menggambar flowchart otomatis dari XML. Jangan membuat diagram ASCII atau Mermaid kecuali diminta.',
+  '',
+  'FORMAT FLOWGORITHM fileversion="3.0" (wajib ketat)',
+  '1. Struktur: <?xml version="1.0"?>, lalu <flowgorithm fileversion="3.0"> berisi <attributes> (attribute name = judul singkat, authors = FPRG Builder, about = deskripsi satu kalimat) dan satu atau lebih <function>.',
+  '2. Fungsi utama: <function name="Main" type="None" variable=""><parameters/><body>...</body></function>. Fungsi tambahan boleh: type adalah tipe kembalian (None, Integer, Real, String, Boolean), variable adalah nama variabel yang dikembalikan, parameter ditulis <parameter name="x" type="Integer" array="False"/>. Panggil dengan <call expression="Nama(a, b)"/> atau di dalam ekspresi assign.',
+  '3. Tag yang boleh di dalam <body>:',
+  '   - <declare name="a, b" type="Integer" array="False" size=""/> : satu tipe per tag, beberapa nama dipisah koma di atribut name. JANGAN pakai atribut variables. Array: array="True" size="10". Tipe: Integer, Real, String, Boolean.',
+  '   - <input variable="nama"/>',
+  '   - <output expression="..." newline="True"/>',
+  '   - <assign variable="nama" expression="..."/>',
+  '   - <if expression="kondisi"><then>...</then><else>...</else></if> : then dan else WAJIB ada, gunakan <else/> atau <then/> bila kosong.',
+  '   - <while expression="kondisi"> isi </while> : isi loop langsung sebagai anak tag, TANPA tag <body> pembungkus.',
+  '   - <for variable="i" start="1" end="10" direction="inc" step="1"> isi </for> : direction inc atau dec, isi langsung sebagai anak.',
+  '   - <do expression="kondisi"> isi </do> : loop berulang selama kondisi bernilai True, isi langsung sebagai anak.',
+  '   - <call expression="Nama()"/> dan <comment text="..."/>.',
+  '4. Semua variabel WAJIB dideklarasikan lewat <declare> sebelum dipakai. Flowgorithm tidak membedakan huruf besar kecil. Nama variabel: huruf, angka, garis bawah, tanpa spasi, tidak diawali angka.',
+  '5. Setiap <input> WAJIB didahului <output expression="&quot;Pertanyaan yang jelas: &quot;" newline="True"/> sebagai prompt.',
+  '6. ESCAPE XML di dalam semua atribut: tanda kutip " ditulis &quot;, & ditulis &amp;, < ditulis &lt;, > ditulis &gt;. String literal memakai kutip ganda, penggabungan teks memakai &. Contoh: expression="&quot;Total: &quot; &amp; total".',
+  '7. Sintaks ekspresi: == != < > <= >= untuk perbandingan, And Or Not untuk logika, Mod untuk sisa bagi, ^ untuk pangkat. Fungsi bawaan yang aman dipakai: Abs, Sqrt, Int, Random, Length, Log, Sin, Cos, Tan.',
+  '8. Teks di Output dan prompt Input polos dan singkat. Tanpa emoji, tanpa baris hias seperti ===== atau -----, tanpa tanda seru berlebihan.',
+  '9. Jaga alur sederhana dan mudah dibaca. Pakai hanya tag di atas.',
+  '',
+  'CONTOH DOKUMEN VALID',
+  FENCE + 'fprg',
+  SAMPLE_XML,
+  FENCE
+].join('\n');
+
+class ApiError extends Error { constructor(status, msg, raw) { super(msg); this.status = status; this.raw = raw; } }
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+function friendlyError(e) {
+  if (e && e.name === 'AbortError') return 'Dihentikan.';
+  if (e instanceof ApiError) {
+    const m = (e.raw || '').toLowerCase();
+    if (e.status === 400 && /api key/.test(m)) return 'API key tidak valid. Periksa di Pengaturan.';
+    if (e.status === 401 || e.status === 403) return 'Akses ditolak. Periksa API key dan pembatasan domain kunci. ' + (e.raw ? '(' + e.raw.slice(0,140) + ')' : '');
+    if (e.status === 404) return 'Model tidak tersedia untuk kunci ini. Coba lagi atau tes kunci di Pengaturan.';
+    if (e.status === 413) return 'Permintaan terlalu besar. Hapus lampiran besar atau mulai obrolan baru.';
+    if (e.status === 429) return 'Kuota habis di semua model cadangan. Tunggu sebentar lalu coba lagi.';
+    if (e.status >= 500) return 'Layanan Gemini sedang bermasalah (HTTP ' + e.status + '). Coba lagi nanti.';
+    return e.message || ('Kesalahan HTTP ' + e.status);
+  }
+  if (e instanceof TypeError) return 'Tidak bisa menghubungi Google. Periksa koneksi internet atau pemblokir iklan yang menahan permintaan.';
+  return (e && e.message) || 'Terjadi kesalahan.';
+}
+async function readError(res) {
+  let raw = '';
+  try { const j = await res.json(); raw = (j.error && j.error.message) || ''; } catch (e) {}
+  return new ApiError(res.status, raw || ('HTTP ' + res.status), raw);
+}
+async function streamGemini(opts, onText) {
+  const url = API + '/models/' + encodeURIComponent(opts.model) + ':streamGenerateContent?alt=sse';
+  const res = await fetch(url, {
+    method: 'POST', signal: opts.signal,
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': opts.apiKey },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents: opts.contents, generationConfig: { temperature: opts.temperature } })
+  });
+  if (!res.ok) throw await readError(res);
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', full = '', finish = '';
+  const handle = ev => {
+    const data = ev.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).trimStart()).join('\n');
+    if (!data || data === '[DONE]') return;
+    let j; try { j = JSON.parse(data); } catch (e) { return; }
+    if (j.error) throw new ApiError(j.error.code || 500, j.error.message, j.error.message);
+    if (j.promptFeedback && j.promptFeedback.blockReason) throw new ApiError(400, 'Permintaan diblokir oleh filter keamanan Gemini (' + j.promptFeedback.blockReason + ').', '');
+    const c = j.candidates && j.candidates[0];
+    if (!c) return;
+    if (c.finishReason) finish = c.finishReason;
+    const parts = (c.content && c.content.parts) || [];
+    const t = parts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('');
+    if (t) { full += t; onText(full); }
+  };
+  for (;;) {
+    const r = await reader.read();
+    if (r.done) break;
+    buf += dec.decode(r.value, { stream: true });
+    let idx;
+    while ((idx = buf.search(/\r?\n\r?\n/)) >= 0) {
+      const m = buf.slice(idx).match(/^\r?\n\r?\n/)[0];
+      handle(buf.slice(0, idx)); buf = buf.slice(idx + m.length);
+    }
+  }
+  if (buf.trim()) handle(buf);
+  if (!full && finish && finish !== 'STOP') throw new ApiError(400, 'Model tidak menghasilkan jawaban (alasan: ' + finish + ').', '');
+  return { text: full, finish };
+}
+async function listModels(apiKey) {
+  const res = await fetch(API + '/models?pageSize=200', { headers: { 'x-goog-api-key': apiKey } });
+  if (!res.ok) throw await readError(res);
+  const j = await res.json();
+  return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => String(m.name).replace(/^models\//, ''));
+}
+
+/* ========================= Storage ========================= */
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+  sdel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+};
+const DB = (function () {
+  let db = null, useMem = false; const mem = new Map();
+  const wrap = rq => new Promise((res, rej) => { rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+  const os = mode => db.transaction('chats', mode).objectStore('chats');
+  return {
+    open() {
+      return new Promise(res => {
+        try {
+          const rq = indexedDB.open('fprg-builder', 1);
+          rq.onupgradeneeded = () => rq.result.createObjectStore('chats', { keyPath: 'id' });
+          rq.onsuccess = () => { db = rq.result; res(true); };
+          rq.onerror = () => { useMem = true; res(false); };
+        } catch (e) { useMem = true; res(false); }
+      });
+    },
+    get persistent() { return !useMem; },
+    async all() { return useMem ? Array.from(mem.values()) : wrap(os('readonly').getAll()); },
+    async put(c) { if (useMem) { mem.set(c.id, c); return; } await wrap(os('readwrite').put(c)); },
+    async del(id) { if (useMem) { mem.delete(id); return; } await wrap(os('readwrite').delete(id)); },
+    async clear() { if (useMem) { mem.clear(); return; } await wrap(os('readwrite').clear()); }
+  };
+})();
+
+/* ========================= Model chain ========================= */
+const FALLBACK_MODELS = ['gemini-flash-latest','gemini-3.8-flash','gemini-2.5-flash','gemini-3.1-pro-preview','gemini-pro-latest'];
+const MODEL_SKIP = /(image|tts|embed|live|audio|vision|robotics|computer-use|aqa|learnlm|gemma|imagen|veo|nano|banana|-8b|thinking-exp)/i;
+function rankModels(list) {
+  const rows = [];
+  list.forEach(m => {
+    if (!/^gemini-/.test(m) || MODEL_SKIP.test(m)) return;
+    let x = m.match(/^gemini-(flash|pro)-latest$/);
+    if (x) { rows.push({ m, tier: x[1] === 'flash' ? 0 : 1, stable: 0, v: 999 }); return; }
+    x = m.match(/^gemini-(\d+(?:\.\d+)?)-(flash-lite|flash|pro)(.*)$/);
+    if (!x) return;
+    rows.push({ m, tier: x[2] === 'flash' ? 0 : x[2] === 'pro' ? 1 : 2, stable: /(preview|exp|\d{2}-\d{2}|-\d{3}$)/.test(x[3]) ? 1 : 0, v: parseFloat(x[1]) });
+  });
+  rows.sort((a, b) => a.tier - b.tier || a.stable - b.stable || b.v - a.v || (a.m < b.m ? -1 : 1));
+  return rows.map(r => r.m);
+}
+function keyHash(k) { let a = 0x811c9dc5; for (let i = 0; i < k.length; i++) { a ^= k.charCodeAt(i); a = Math.imul(a, 16777619); } return (a >>> 0).toString(36) + k.length; }
+async function getChain() {
+  const kh = keyHash(state.apiKey); let chain = null;
+  try { const c = JSON.parse(Store.get('fprg.chain', 'null')); if (c && c.k === kh && Date.now() - c.t < 864e5 && Array.isArray(c.list) && c.list.length) chain = c.list; } catch (e) { chain = null; }
+  if (!chain) {
+    try { chain = rankModels(await listModels(state.apiKey)); }
+    catch (e) { if (e instanceof ApiError && [400,401,403].includes(e.status)) throw e; chain = []; }
+    if (chain.length) Store.set('fprg.chain', JSON.stringify({ k: kh, t: Date.now(), list: chain })); else chain = FALLBACK_MODELS.slice();
+  }
+  const ok = Store.get('fprg.ok', '').split('|');
+  if (ok[0] === kh && chain.includes(ok[1])) chain = [ok[1]].concat(chain.filter(x => x !== ok[1]));
+  if (state.override) chain = [state.override].concat(chain.filter(x => x !== state.override));
+  return chain.slice(0, 5);
+}
+const shouldFallback = e => e instanceof ApiError && ([404,429,500,502,503,504].includes(e.status) || (e.status === 400 && /model|not supported|unsupported|exhaust/i.test(e.raw || '')));
+async function streamWithFallback(opts, onText, onSwitch) {
+  const chain = await getChain(); let last;
+  for (let i = 0; i < chain.length; i++) {
+    try {
+      const r = await streamGemini(Object.assign({}, opts, { model: chain[i] }), onText);
+      Store.set('fprg.ok', keyHash(state.apiKey) + '|' + chain[i]); return r;
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw e;
+      last = e;
+      if (!shouldFallback(e) || i === chain.length - 1) throw e;
+      if (onSwitch) onSwitch(chain[i], chain[i+1]);
+    }
+  }
+  throw last;
+}
+
+/* ========================= Utils ========================= */
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, props) {
+  const e = document.createElement(tag);
+  Object.keys(props || {}).forEach(k => {
+    const v = props[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  });
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => x != null && e.append(x.nodeType ? x : document.createTextNode(x)));
+    else e.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return e;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function ic(name, cls) {
+  const s = document.createElementNS(SVGNS, 'svg'), u = document.createElementNS(SVGNS, 'use');
+  s.setAttribute('class', 'ic' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true');
+  u.setAttribute('href', '#i-' + name); s.append(u); return s;
+}
+function ibtn(name, label, onclick, extra) { return h('button', { type:'button', class:'ibtn' + (extra ? ' ' + extra : ''), 'aria-label':label, title:label, onclick }, ic(name)); }
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+let toastTimer;
+function toast(msg, kind, action) {
+  const t = $('#toast'); t.textContent = ''; t.className = 'toast' + (kind === 'error' ? ' error' : '');
+  t.append(h('span', { text: msg }));
+  if (action) t.append(h('button', { type:'button', onclick: () => { t.hidden = true; action.fn(); } }, action.label));
+  t.hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 7000 : kind === 'error' ? 6000 : 2400);
+}
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(0) + ' KB' : (n/1048576).toFixed(1) + ' MB';
+function download(content, name, type) {
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function copyText(text, okMsg) {
+  const fallback = () => {
+    const ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;opacity:0;top:0;left:0' }); ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove();
+    toast(ok ? okMsg : 'Gagal menyalin. Pilih teks lalu salin manual.', ok ? '' : 'error');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback); else fallback();
+}
+const slug = s => (String(s || '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s-]+/g, '_').slice(0, 40) || 'flowchart').toLowerCase();
+const readAs = (file, mode) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); mode === 'text' ? r.readAsText(file) : r.readAsDataURL(file); });
+
+const measureCtx = document.createElement('canvas').getContext('2d');
+measureCtx.font = '13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const measure = s => measureCtx.measureText(s).width + 1;
+const procCache = new Map();
+function processXml(xml) {
+  if (!procCache.has(xml)) { if (procCache.size > 60) procCache.clear(); procCache.set(xml, Fprg.process(xml, measure)); }
+  return procCache.get(xml);
+}
+
+/* ========================= Menu ========================= */
+let menuEl = null, menuAnchor = null;
+function closeMenu(restore) {
+  if (!menuEl) return;
+  menuEl.remove(); menuEl = null;
+  if (menuAnchor) { menuAnchor.setAttribute('aria-expanded', 'false'); if (restore) menuAnchor.focus(); }
+  menuAnchor = null;
+  document.removeEventListener('pointerdown', onDocDown, true); document.removeEventListener('keydown', onMenuKey, true);
+}
+function onDocDown(e) { if (menuEl && !menuEl.contains(e.target) && !(menuAnchor && menuAnchor.contains(e.target))) closeMenu(false); }
+function onMenuKey(e) {
+  if (!menuEl) return;
+  const items = Array.from(menuEl.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Tab') closeMenu(false);
+}
+function openMenu(anchor, items, opts) {
+  if (menuEl && menuAnchor === anchor) { closeMenu(true); return; }
+  closeMenu(false); opts = opts || {};
+  const m = h('div', { class:'menu', role:'menu', 'aria-label': opts.label || 'Menu' });
+  items.forEach(it => m.append(h('button', { type:'button', role:'menuitem', class: it.danger ? 'danger' : '', onclick: () => { closeMenu(false); it.fn(); } }, ic(it.icon), it.label)));
+  document.body.append(m); menuEl = m; menuAnchor = anchor; anchor.setAttribute('aria-expanded', 'true');
+  const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  let top = opts.up ? r.top - mh - 8 : r.bottom + 4, left = opts.right ? r.right - mw : r.left;
+  m.style.top = Math.max(8, Math.min(innerHeight - mh - 8, top)) + 'px';
+  m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, left)) + 'px';
+  document.addEventListener('pointerdown', onDocDown, true); document.addEventListener('keydown', onMenuKey, true);
+  m.querySelector('button').focus();
+}
+
+/* ========================= Markdown ========================= */
+function inlineNodes(text) {
+  const out = []; const re = /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\[[^\]\n]+\]\((https?:\/\/[^)\s]+)\))|(\*[^*\s][^*\n]*\*)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1]) out.push(h('code', { text: m[1].slice(1, -1) }));
+    else if (m[2]) out.push(h('strong', { text: m[2].slice(2, -2) }));
+    else if (m[3]) out.push(h('a', { href: m[4], target: '_blank', rel: 'noopener noreferrer', text: m[3].slice(1, m[3].indexOf(']')) }));
+    else out.push(h('em', { text: m[5].slice(1, -1) }));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+function mdBlocks(text) {
+  const nodes = [], lines = text.split('\n'); let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^#{1,4}\s+(.*)$/))) { nodes.push(h('h3', null, inlineNodes(m[1]))); i++; continue; }
+    if (/^\s*[-*]\s+/.test(l)) { const ul = h('ul'); while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { ul.append(h('li', null, inlineNodes(lines[i].replace(/^\s*[-*]\s+/, '')))); i++; } nodes.push(ul); continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { const ol = h('ol'); while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) { ol.append(h('li', null, inlineNodes(lines[i].replace(/^\s*\d+[.)]\s+/, '')))); i++; } nodes.push(ol); continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^#{1,4}\s/.test(lines[i]) && !/^\s*([-*]|\d+[.)])\s+/.test(lines[i])) { para.push(lines[i]); i++; }
+    const p = h('p'); para.forEach((x, k) => { if (k) p.append(h('br')); inlineNodes(x).forEach(n => p.append(n.nodeType ? n : document.createTextNode(n))); });
+    nodes.push(p);
+  }
+  return nodes;
+}
+const codeBlock = (lang, code) => h('div', { class:'codeblock' }, h('header', null, h('span', { text: lang || 'kode' }), ibtn('copy', 'Salin kode', () => copyText(code, 'Kode disalin.'), 'sm')), h('pre', null, h('code', { text: code })));
+
+/* ========================= Flowchart view ========================= */
+function zoomView(res, title, withFull) {
+  let scale = 1;
+  const val = h('span', { class:'zoomval', 'aria-live':'polite' });
+  const view = h('div', { class:'fc-view', tabindex:'0', role:'region', 'aria-label':'Diagram flowchart, bisa digulir' });
+  view.innerHTML = Fprg.pageSvg(res.render, title);
+  const svg = view.firstElementChild;
+  const apply = s => { scale = Math.min(3, Math.max(0.25, s)); svg.setAttribute('width', Math.round(res.render.w * scale)); svg.setAttribute('height', Math.round(res.render.h * scale)); val.textContent = Math.round(scale * 100) + '%'; };
+  const fit = () => { const avail = view.clientWidth - 24; apply(avail > 0 ? Math.min(1, avail / res.render.w) : 1); };
+  const group = h('div', { class:'zoomgrp', role:'group', 'aria-label':'Zoom diagram' }, ibtn('zoomout','Perkecil', () => apply(scale / 1.2), 'sm'), val, ibtn('zoomin','Perbesar', () => apply(scale * 1.2), 'sm'), ibtn('fit','Pas lebar', fit, 'sm'));
+  if (withFull) group.append(ibtn('expand','Layar penuh', () => openViewer(res, title), 'sm'));
+  apply(1);
+  return { view, group, fit };
+}
+let cardSeq = 0;
+function flowCard(xml, chatTitle) {
+  const res = processXml(xml), id = ++cardSeq, title = res.name || 'Flowchart';
+  const nErr = res.errors.length, nWarn = res.warnings.length, canDraw = !!(res.render && !res.fatal);
+  const st = res.fatal ? ['bad','XML tidak valid'] : nErr ? ['bad', nErr + ' masalah'] : nWarn ? ['warn','Valid, ' + nWarn + ' peringatan'] : ['ok','Valid'];
+  const card = h('section', { class:'fc-card', 'aria-label':'Flowchart ' + title });
+  card.append(h('div', { class:'fc-head' }, h('div', { class:'fc-title', text: title }), h('span', { class:'chip ' + st[0] }, st[0] === 'ok' ? ic('check') : null, st[1])));
+  const panelD = h('div', { role:'tabpanel', id:'fcp-d' + id, 'aria-labelledby':'fct-d' + id });
+  const panelX = h('div', { role:'tabpanel', id:'fcp-x' + id, 'aria-labelledby':'fct-x' + id, hidden:true });
+  let zv = null;
+  if (canDraw) { zv = zoomView(res, title, true); panelD.append(zv.view); } else panelD.append(h('p', { class:'errbox', text: res.fatal || 'Diagram tidak bisa digambar.' }));
+  panelX.append(h('pre', { class:'fc-xml', tabindex:'0', 'aria-label':'Kode XML' }, h('code', { text: res.xml })));
+  const tD = h('button', { type:'button', role:'tab', class:'ibtn sm', id:'fct-d' + id, 'aria-selected':'true', 'aria-controls':'fcp-d' + id, 'aria-label':'Diagram', title:'Diagram' }, ic('diagram'));
+  const tX = h('button', { type:'button', role:'tab', class:'ibtn sm', id:'fct-x' + id, 'aria-selected':'false', 'aria-controls':'fcp-x' + id, 'aria-label':'Kode XML', title:'Kode XML', tabindex:'-1' }, ic('code'));
+  const sel = which => {
+    const d = which === 'd';
+    tD.setAttribute('aria-selected', d); tX.setAttribute('aria-selected', !d); tD.tabIndex = d ? 0 : -1; tX.tabIndex = d ? -1 : 0;
+    panelD.hidden = !d; panelX.hidden = d; if (zv) { zv.group.hidden = !d; if (d) zv.fit(); }
+  };
+  tD.addEventListener('click', () => sel('d')); tX.addEventListener('click', () => sel('x'));
+  [tD, tX].forEach(t => t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const to = t === tD ? 'x' : 'd'; sel(to); (to === 'd' ? tD : tX).focus(); } }));
+  card.append(h('div', { class:'fc-bar' }, h('div', { class:'seg', role:'tablist', 'aria-label':'Tampilan flowchart' }, tD, tX), zv && zv.group), panelD, panelX);
+  const lis = [];
+  res.errors.forEach(e => lis.push(h('li', { class:'error' }, h('strong', { text:'Masalah: ' }), e.text + (e.where ? ' [' + e.where + ']' : ''))));
+  res.warnings.forEach(e => lis.push(h('li', { class:'warn' }, h('strong', { text:'Peringatan: ' }), e.text + (e.where ? ' [' + e.where + ']' : ''))));
+  res.notes.forEach((n, i, a) => { if (a.indexOf(n) === i) lis.push(h('li', { class:'note' }, 'Diperbaiki otomatis: ' + n)); });
+  if (lis.length) {
+    const rep = h('details', { class:'fc-report' }, h('summary', { text:'Laporan validasi (' + nErr + ' masalah, ' + nWarn + ' peringatan, ' + res.notes.length + ' perbaikan otomatis)' }), h('ul', null, lis));
+    if (nErr) rep.open = true; card.append(rep);
+  }
+  const base = slug(res.name || chatTitle), ext = res.fatal ? '.xml' : '.fprg';
+  card.append(h('div', { class:'fc-actions' },
+    h('button', { type:'button', class:'pillbtn primary', 'aria-label': res.fatal ? 'Unduh XML mentah' : nErr ? 'Unduh file fprg (ada masalah)' : 'Unduh file fprg', title:'Unduh ' + ext, onclick: () => download(res.xml, base + (res.fatal ? '.xml' : '.fprg'), 'application/octet-stream') }, ic('download'), ext),
+    canDraw && h('button', { type:'button', class:'pillbtn', 'aria-label':'Unduh gambar SVG', title:'Unduh .svg', onclick: () => download(Fprg.standalone(res.render, title), base + '.svg', 'image/svg+xml') }, ic('download'), '.svg'),
+    canDraw && h('button', { type:'button', class:'pillbtn', 'aria-label':'Unduh gambar PNG', title:'Unduh .png', onclick: () => downloadPng(res, title, base) }, ic('download'), '.png'),
+    h('span', { class:'grow' }), ibtn('copy','Salin XML', () => copyText(res.xml, 'XML disalin.'), 'sm')));
+  if (zv) requestAnimationFrame(() => { if (card.isConnected) zv.fit(); });
+  return card;
+}
+function downloadPng(res, title, base) {
+  const svg = Fprg.standalone(res.render, title), scale = Math.min(2, 8000 / Math.max(res.render.w, res.render.h)), img = new Image();
+  img.onload = () => {
+    const c = h('canvas'); c.width = Math.round(res.render.w * scale); c.height = Math.round(res.render.h * scale);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { if (b) download(b, base + '.png', 'image/png'); else toast('Gagal membuat PNG.', 'error'); }, 'image/png');
+  };
+  img.onerror = () => toast('Gagal membuat PNG. Gunakan unduhan SVG.', 'error');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function openViewer(res, title) {
+  const body = $('#viewerBody'); $('#viewerTitle').textContent = title; body.textContent = '';
+  const zv = zoomView(res, title, false); zv.view.style.maxHeight = 'calc(100dvh - 190px)';
+  body.append(h('div', { class:'fc-bar' }, h('span'), zv.group), zv.view);
+  $('#viewer').showModal(); zv.fit();
+}
+
+/* ========================= State ========================= */
+const state = {
+  chats: [], currentId: null, pending: [], busy: false, ctrl: null, editingId: null,
+  apiKey: '', remember: Store.get('fprg.remember', '1') === '1', override: Store.get('fprg.modelOverride', '')
+};
+state.apiKey = Store.get('fprg.key', '') || Store.sget('fprg.key') || '';
+const live = new Map();
+const current = () => state.chats.find(c => c.id === state.currentId) || null;
+const saveTimers = new Map(), pendingDel = new Map();
+function scheduleSave(chat) {
+  clearTimeout(saveTimers.get(chat.id));
+  saveTimers.set(chat.id, setTimeout(() => { saveTimers.delete(chat.id); DB.put(chat).catch(() => toast('Gagal menyimpan riwayat di browser.', 'error')); }, 350));
+}
+function flushSaves() {
+  saveTimers.forEach((t, id) => { clearTimeout(t); const c = state.chats.find(x => x.id === id); if (c) DB.put(c).catch(() => {}); }); saveTimers.clear();
+  pendingDel.forEach((t, id) => { clearTimeout(t); DB.del(id).catch(() => {}); }); pendingDel.clear();
+}
+window.addEventListener('pagehide', flushSaves);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
+
+/* ========================= Chat list & hero ========================= */
+function exportChat(c) { download(JSON.stringify({ app:'fprg-builder', version:1, exported:new Date().toISOString(), chats:[c] }, null, 2), slug(c.title) + '.json', 'application/json'); }
+function renderChatList() {
+  const ul = $('#chatList'); ul.textContent = '';
+  const list = state.chats.filter(c => c.messages && c.messages.length).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (!list.length) { ul.append(h('li', { class:'emptylist', text:'Belum ada obrolan.' })); return; }
+  list.forEach(c => {
+    const more = h('button', { type:'button', class:'ibtn sm more', 'aria-label':'Opsi obrolan ' + c.title, title:'Opsi', 'aria-haspopup':'menu', 'aria-expanded':'false' }, ic('more'));
+    more.addEventListener('click', () => openMenu(more, [
+      { icon:'download', label:'Ekspor', fn: () => exportChat(c) },
+      { icon:'trash', label:'Hapus', danger:true, fn: () => deleteChat(c.id) }
+    ], { right:true, label:'Opsi obrolan' }));
+    ul.append(h('li', { class:'citem', 'aria-current': c.id === state.currentId ? 'true' : 'false' },
+      h('button', { type:'button', class:'go', title: c.title, onclick: () => { selectChat(c.id); closeDrawer(); } }, c.title),
+      more));
+  });
+}
+function heroEl() {
+  const d = h('div', { class:'hero' },
+    h('h2', { text:'FPRG Builder' }),
+    h('p', { class:'hint', text:'Buat dan revisi file Flowgorithm lewat percakapan. Pratinjau flowchart langsung di browser.' }));
+  if (!state.apiKey) d.append(h('button', { type:'button', class:'pillbtn', onclick: openSettings }, ic('key'), 'Masukkan API key'));
+  return d;
+}
+
+/* ========================= Preview lampiran ========================= */
+const b64Blob = (b64, mime) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); };
+let previewUrl = '';
+function openPreview(a) {
+  const body = $('#previewBody'), act = $('#previewActions'); body.textContent = ''; act.textContent = '';
+  if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+  $('#previewTitle').textContent = a.name + ' (' + fmtSize(a.size) + ')';
+  const mime = a.mime || '';
+  let blob = null;
+  if (a.kind === 'text') {
+    body.append(h('pre', { tabindex:'0', text: a.text }));
+    blob = new Blob([a.text], { type:'text/plain' });
+  } else if (a.data) {
+    blob = b64Blob(a.data, mime); previewUrl = URL.createObjectURL(blob);
+    if (mime.startsWith('image/')) body.append(h('img', { src: previewUrl, alt: a.name }));
+    else if (mime.startsWith('video/')) body.append(h('video', { src: previewUrl, controls:true, playsinline:true, preload:'metadata' }));
+    else if (mime.startsWith('audio/')) body.append(h('audio', { src: previewUrl, controls:true }));
+    else if (mime === 'application/pdf') body.append(h('iframe', { src: previewUrl, title: a.name }));
+    else body.append(h('p', { class:'status', text:'Pratinjau tidak tersedia untuk format ini.' }));
+  } else if (a.thumb) body.append(h('img', { src: a.thumb, alt: a.name }));
+  if (blob) act.append(h('button', { type:'button', class:'pillbtn', 'aria-label':'Unduh ' + a.name, title:'Unduh', onclick: () => download(blob, a.name, mime || 'application/octet-stream') }, ic('download'), 'Unduh'));
+  $('#preview').showModal();
+}
+$('#preview').addEventListener('close', () => { const v = $('#previewBody').querySelector('video,audio'); if (v) v.pause(); $('#previewBody').textContent = ''; if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; } });
+$('#preview').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+function tileView(a) {
+  const ext = (a.name.split('.').pop() || '').slice(0, 4), isVid = (a.mime || '').startsWith('video/');
+  const attrs = { type:'button', class:'tile' + (a.thumb ? '' : ' file'), title: a.name, 'aria-label':'Buka pratinjau ' + a.name, onclick: () => openPreview(a) };
+  if (a.thumb) return h('button', attrs, h('img', { src: a.thumb, alt:'', width:72, height:72 }), isVid && h('span', { class:'play' }, ic('play')));
+  return h('button', attrs, ic(isVid ? 'video' : 'file'), h('span', { class:'nm', text: a.name + ' (' + fmtSize(a.size) + ')' }), h('span', { class:'sr', text: ext }));
+}
+function canEditStoppedPrompt(chat, idx, msg) {
+  if (state.busy || msg.role !== 'user') return false;
+  const next = chat.messages[idx + 1];
+  return !!(next && next.role === 'model' && next.stopped);
+}
+async function submitEditedPrompt(chat, idx, newText) {
+  const trimmed = String(newText || '').trim();
+  const target = chat.messages[idx];
+  if (!target || (!trimmed && !(target.attachments && target.attachments.length))) {
+    toast('Prompt tidak boleh kosong.', 'error'); return;
+  }
+  target.text = trimmed;
+  target.ts = Date.now();
+  chat.messages = chat.messages.slice(0, idx + 1);
+  state.editingId = null;
+  if (idx === 0) chat.title = (trimmed.split('\n')[0] || (target.attachments && target.attachments[0] && target.attachments[0].name) || 'Obrolan baru').slice(0, 48);
+  chat.updated = Date.now();
+  scheduleSave(chat); renderChatList(); renderMessages(); syncTopTitle();
+  await generate(chat);
+}
+
+/* ========================= Message rendering ========================= */
+function renderContent(container, text, streaming) {
+  container.textContent = '';
+  const segs = Fprg.splitSegments(text);
+  const chatTitle = (current() && current().title) || '';
+  segs.forEach(seg => {
+    if (seg.type === 'text') {
+      if (seg.text.trim()) mdBlocks(seg.text).forEach(n => container.append(n));
+    } else {
+      if (seg.flow && seg.closed) container.append(flowCard(seg.code, chatTitle));
+      else container.append(codeBlock(seg.lang, seg.code));
+    }
+  });
+  if (streaming) container.append(h('span', { class:'caret', 'aria-hidden':'true' }));
+}
+function msgEl(chat, msg, idx, isLast) {
+  const el = h('article', { class:'msg ' + (msg.role === 'user' ? 'user' : 'model'), 'data-id': msg.id });
+  el.append(h('h3', { class:'sr', text: msg.role === 'user' ? 'Anda' : 'Asisten' }));
+  if (msg.role === 'user') {
+    if (msg.attachments && msg.attachments.length) el.append(h('div', { class:'tiles' }, msg.attachments.map(tileView)));
+    if (state.editingId === msg.id) {
+      const ta = h('textarea', { 'aria-label':'Edit prompt', rows:'3' });
+      ta.value = msg.text || '';
+      const box = h('div', { class:'edit-box' },
+        ta,
+        h('div', { class:'edit-actions' },
+          h('button', { type:'button', class:'pillbtn', onclick: () => { state.editingId = null; renderMessages(); } }, 'Batal'),
+          h('button', { type:'button', class:'pillbtn primary', onclick: () => submitEditedPrompt(chat, idx, ta.value) }, 'Simpan & kirim')));
+      el.append(box);
+      requestAnimationFrame(() => {
+        ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+        ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight) + 'px';
+      });
+      ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight) + 'px'; });
+    } else {
+      if (msg.text) el.append(h('div', { class:'bubble', text: msg.text }));
+      const meta = h('div', { class:'user-meta' });
+      meta.append(h('span', { class:'status', text: new Date(msg.ts || Date.now()).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) }));
+      if (canEditStoppedPrompt(chat, idx, msg)) meta.append(ibtn('compose', 'Edit & kirim ulang', () => { state.editingId = msg.id; renderMessages(); }, 'sm'));
+      if (meta.childElementCount) el.append(meta);
+    }
+    return el;
+  }
+  const body = h('div', { class:'body' });
+  const content = h('div', { class:'content' });
+  const liveState = live.get(msg.id);
+  const text = liveState ? liveState.text : (msg.text || '');
+  renderContent(content, text, !!liveState);
+  body.append(content);
+  if (msg.error) {
+    body.append(h('div', { class:'errbox' },
+      h('span', { text: msg.error }),
+      h('button', { type:'button', class:'pillbtn', onclick: () => retryMessage(chat) }, ic('refresh'), 'Coba lagi')));
+  }
+  const tools = h('div', { class:'tools' });
+  if (liveState) tools.append(h('span', { class:'status', text:'Menulis…' }));
+  else {
+    if (msg.stopped) tools.append(h('span', { class:'status', text:'Dihentikan.' }));
+    if (text) tools.append(ibtn('copy', 'Salin jawaban', () => copyText(msg.text || '', 'Disalin.'), 'sm'));
+    if (isLast && !state.busy) tools.append(ibtn('refresh', 'Ulangi', () => retryMessage(chat), 'sm'));
+  }
+  if (tools.childElementCount) body.append(tools);
+  el.append(body);
+  return el;
+}
+function renderMessages() {
+  const inner = $('#msgsInner'); inner.textContent = '';
+  const chat = current();
+  if (!chat || !chat.messages || !chat.messages.length) { inner.append(heroEl()); return; }
+  chat.messages.forEach((msg, i) => inner.append(msgEl(chat, msg, i, i === chat.messages.length - 1)));
+  requestAnimationFrame(scrollToBottom);
+}
+function scrollToBottom() {
+  const box = $('#msgs'); if (!box) return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 220;
+  if (near || state.busy) box.scrollTop = box.scrollHeight;
+}
+function syncTopTitle() {
+  const chat = current();
+  $('#chatTitle').textContent = chat && chat.title ? chat.title : 'FPRG Builder';
+}
+
+/* ========================= Chat operations ========================= */
+function selectChat(id) {
+  state.currentId = id; state.editingId = null;
+  renderChatList(); syncTopTitle(); renderMessages();
+}
+function newChat() {
+  const c = { id: uid(), title:'Obrolan baru', created: Date.now(), updated: Date.now(), messages: [] };
+  state.chats.unshift(c); state.currentId = c.id;
+  scheduleSave(c);
+  renderChatList(); syncTopTitle(); renderMessages();
+  const inp = $('#promptInput'); if (inp) inp.focus();
+}
+function deleteChat(id) {
+  const chat = state.chats.find(c => c.id === id); if (!chat) return;
+  if (chat.messages && chat.messages.length && !confirm('Hapus obrolan "' + chat.title + '"?')) return;
+  state.chats = state.chats.filter(c => c.id !== id);
+  clearTimeout(saveTimers.get(id)); saveTimers.delete(id);
+  DB.del(id).catch(() => {});
+  if (state.currentId === id) {
+    const next = state.chats.find(c => c.messages && c.messages.length);
+    state.currentId = next ? next.id : null;
+    syncTopTitle(); renderMessages();
+  }
+  renderChatList();
+}
+
+/* ========================= Generation ========================= */
+async function buildContents(chat) {
+  const contents = [];
+  const messages = (chat.messages || []).filter(m => !m.error && (m.text || (m.attachments && m.attachments.length)));
+  for (const m of messages) {
+    const parts = [];
+    if (m.role === 'user' && m.attachments) {
+      for (const a of m.attachments) {
+        if (a.kind === 'inline' && a.data) parts.push({ inline_data: { mime_type: a.mime || 'application/octet-stream', data: a.data } });
+        else if (a.kind === 'text' && a.text != null) parts.push({ text: 'Lampiran ' + a.name + ':\n\n' + a.text });
+      }
+    }
+    if (m.text) parts.push({ text: m.text });
+    if (!parts.length) continue;
+    contents.push({ role: m.role === 'user' ? 'user' : 'model', parts });
+  }
+  return contents;
+}
+async function generate(chat) {
+  if (state.busy) return;
+  const lastUser = chat.messages[chat.messages.length - 1];
+  if (!lastUser || lastUser.role !== 'user') return;
+  state.busy = true; state.ctrl = new AbortController();
+  const msgId = uid();
+  const placeholder = { id: msgId, role:'model', text:'', ts: Date.now() };
+  chat.messages.push(placeholder);
+  live.set(msgId, { text: '' });
+  updateComposer(); renderMessages();
+  try {
+    const contents = await buildContents(chat);
+    let lastRender = 0;
+    const result = await streamWithFallback(
+      { apiKey: state.apiKey, signal: state.ctrl.signal, temperature: 0.7, contents },
+      full => {
+        const ls = live.get(msgId); if (ls) ls.text = full;
+        placeholder.text = full;
+        const now = performance.now();
+        if (now - lastRender > 60) { lastRender = now; renderMessages(); }
+      },
+      (from, to) => { toast('Beralih ke ' + to, '', null); }
+    );
+    placeholder.text = result.text || '';
+    if (result.finish && result.finish !== 'STOP' && result.finish !== 'MAX_TOKENS') placeholder.stopped = true;
+  } catch (e) {
+    const ls = live.get(msgId);
+    if (e && e.name === 'AbortError') { placeholder.stopped = true; placeholder.text = (ls && ls.text) || ''; }
+    else { placeholder.error = friendlyError(e); placeholder.text = (ls && ls.text) || ''; }
+  } finally {
+    live.delete(msgId);
+    state.busy = false; state.ctrl = null;
+    chat.updated = Date.now();
+    scheduleSave(chat); renderChatList(); renderMessages(); updateComposer();
+  }
+}
+async function retryMessage(chat) {
+  if (state.busy) return;
+  const last = chat.messages[chat.messages.length - 1];
+  if (last && last.role === 'model') chat.messages.pop();
+  renderMessages();
+  await generate(chat);
+}
+function stopGeneration() { if (state.ctrl) state.ctrl.abort(); }
+
+/* ========================= Composer ========================= */
+function updateComposer() {
+  const inp = $('#promptInput'), btn = $('#sendBtn');
+  const hasContent = (inp.value || '').trim().length > 0 || state.pending.length > 0;
+  btn.disabled = !state.busy && !hasContent;
+  btn.classList.toggle('on', state.busy || hasContent);
+  btn.querySelector('use').setAttribute('href', state.busy ? '#i-stop' : '#i-send');
+  btn.setAttribute('aria-label', state.busy ? 'Berhenti' : 'Kirim');
+  btn.title = state.busy ? 'Berhenti' : 'Kirim';
+  inp.style.height = 'auto';
+  inp.style.height = Math.min(200, inp.scrollHeight) + 'px';
+}
+function renderChips() {
+  const box = $('#chips'); box.textContent = '';
+  state.pending.forEach((p, i) => {
+    const chip = h('div', { class:'chipf' });
+    if (p.kind === 'inline' && p.mime && p.mime.startsWith('image/') && p.data) chip.append(h('img', { src: 'data:' + p.mime + ';base64,' + p.data, alt:'' }));
+    else chip.append(h('span', { class:'ext', text: (p.name.split('.').pop() || '').slice(0, 3) }));
+    chip.append(h('span', { class:'nm', text: p.name }));
+    chip.append(h('button', { type:'button', class:'ibtn sm', 'aria-label':'Hapus ' + p.name, title:'Hapus', onclick: () => { state.pending.splice(i, 1); renderChips(); } }, ic('close')));
+    box.append(chip);
+  });
+  updateComposer();
+}
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  for (const f of Array.from(files)) {
+    const isBinary = f.type.startsWith('image/') || f.type.startsWith('video/') || f.type === 'application/pdf';
+    try {
+      if (isBinary) {
+        const dataUrl = await readAs(f, 'data');
+        const b64 = dataUrl.split(',')[1];
+        state.pending.push({ kind:'inline', name: f.name, mime: f.type || 'application/octet-stream', size: f.size, data: b64, thumb: f.type.startsWith('image/') ? dataUrl : undefined });
+      } else {
+        const text = await readAs(f, 'text');
+        state.pending.push({ kind:'text', name: f.name, mime: f.type || 'text/plain', size: f.size, text });
+      }
+    } catch (e) { toast('Gagal membaca ' + f.name, 'error'); }
+  }
+  renderChips();
+}
+async function submitMessage() {
+  if (state.busy) { stopGeneration(); return; }
+  const inp = $('#promptInput');
+  const text = (inp.value || '').trim();
+  if (!text && !state.pending.length) return;
+  if (!state.apiKey) { openSettings(); return; }
+  let chat = current();
+  if (!chat) { chat = { id: uid(), title:'Obrolan baru', created: Date.now(), updated: Date.now(), messages: [] }; state.chats.unshift(chat); state.currentId = chat.id; }
+  const msg = { id: uid(), role:'user', text, ts: Date.now(), attachments: state.pending.slice() };
+  chat.messages.push(msg);
+  inp.value = ''; state.pending = [];
+  if (!chat.titled) {
+    chat.title = (text.split('\n')[0] || (msg.attachments[0] && msg.attachments[0].name) || 'Obrolan baru').slice(0, 48);
+    chat.titled = true;
+  }
+  chat.updated = Date.now();
+  renderChips();
+  scheduleSave(chat); renderChatList(); syncTopTitle(); renderMessages();
+  await generate(chat);
+}
+
+/* ========================= Drawer ========================= */
+function openDrawer() {
+  const d = $('#drawer'); d.classList.add('open'); d.inert = false;
+  $('#backdrop').classList.add('open'); $('#menuBtn').setAttribute('aria-expanded', 'true');
+}
+function closeDrawer() {
+  const d = $('#drawer'); d.classList.remove('open'); d.inert = true;
+  $('#backdrop').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+}
+
+/* ========================= Settings ========================= */
+function openSettings() {
+  $('#keyInput').value = state.apiKey;
+  $('#rememberKey').checked = state.remember;
+  $('#modelInput').value = state.override;
+  $('#testMsg').hidden = true;
+  $('#settings').showModal();
+}
+function saveSettingsFromForm() {
+  const key = $('#keyInput').value.trim();
+  state.apiKey = key;
+  state.remember = $('#rememberKey').checked;
+  state.override = $('#modelInput').value.trim();
+  Store.set('fprg.remember', state.remember ? '1' : '0');
+  if (state.remember) { Store.set('fprg.key', key); Store.sdel('fprg.key'); }
+  else { Store.sdel('fprg.key'); if (key) Store.sset('fprg.key', key); }
+  if (state.override) Store.set('fprg.modelOverride', state.override); else Store.del('fprg.modelOverride');
+  Store.del('fprg.chain'); Store.del('fprg.ok');
+  renderMessages(); renderChatList();
+}
+async function testKey() {
+  const key = $('#keyInput').value.trim(), msg = $('#testMsg');
+  if (!key) { msg.hidden = false; msg.className = 'testmsg bad'; msg.textContent = 'Masukkan API key dulu.'; return; }
+  msg.hidden = false; msg.className = 'testmsg'; msg.textContent = 'Menguji…';
+  try {
+    const models = await listModels(key);
+    if (models.length) {
+      const dl = $('#modelList'); dl.textContent = '';
+      models.slice(0, 80).forEach(m => dl.append(h('option', { value: m })));
+      msg.className = 'testmsg ok'; msg.textContent = 'Kunci valid. ' + models.length + ' model tersedia.';
+    } else { msg.className = 'testmsg bad'; msg.textContent = 'Kunci valid, tapi tidak ada model teks.'; }
+  } catch (e) { msg.className = 'testmsg bad'; msg.textContent = friendlyError(e); }
+}
+function exportAll() {
+  download(JSON.stringify({ app:'fprg-builder', version:1, exported:new Date().toISOString(), chats: state.chats }, null, 2), 'fprg-builder-export.json', 'application/json');
+}
+async function importData(file) {
+  try {
+    const text = await readAs(file, 'text');
+    const data = JSON.parse(text);
+    const chats = data.chats || (Array.isArray(data) ? data : []);
+    if (!chats.length) { toast('Tidak ada obrolan di file.', 'error'); return; }
+    for (const c of chats) {
+      if (!c.id) c.id = uid();
+      state.chats = state.chats.filter(x => x.id !== c.id);
+      state.chats.unshift(c);
+      DB.put(c).catch(() => {});
+    }
+    state.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    renderChatList();
+    toast(chats.length + ' obrolan diimpor.');
+  } catch (e) { toast('File impor tidak valid.', 'error'); }
+}
+async function wipeChats() {
+  if (!confirm('Hapus semua obrolan? Tidak bisa dibatalkan.')) return;
+  state.chats = []; state.currentId = null;
+  try { await DB.clear(); } catch (e) {}
+  renderChatList(); syncTopTitle(); renderMessages();
+  toast('Semua obrolan dihapus.');
+}
+function wipeKey() {
+  if (!confirm('Hapus API key dari perangkat ini?')) return;
+  state.apiKey = '';
+  Store.del('fprg.key'); Store.sdel('fprg.key');
+  Store.del('fprg.chain'); Store.del('fprg.ok');
+  $('#keyInput').value = '';
+  toast('API key dihapus.');
+}
+
+/* ========================= Theme ========================= */
+function updateThemeIcon() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const use = $('#themeBtn').querySelector('use');
+  if (use) use.setAttribute('href', isLight ? '#i-moon' : '#i-sun');
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  Store.set('fprg.theme', next);
+  updateThemeIcon();
+}
+
+/* ========================= Attach menu ========================= */
+function openAttachMenu() {
+  const btn = $('#plusBtn');
+  openMenu(btn, [
+    { icon:'file', label:'File apa saja', fn: () => $('#fileInput').click() },
+    { icon:'image', label:'Foto atau video', fn: () => $('#photoInput').click() },
+    { icon:'camera', label:'Kamera', fn: () => $('#cameraInput').click() }
+  ], { label:'Lampirkan', up:true });
+}
+
+/* ========================= Event binding ========================= */
+function bindEvents() {
+  $('#menuBtn').addEventListener('click', openDrawer);
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#backdrop').addEventListener('click', closeDrawer);
+  $('#newBtn').addEventListener('click', newChat);
+  $('#drawerNew').addEventListener('click', () => { newChat(); closeDrawer(); });
+  $('#openSettings').addEventListener('click', () => { closeDrawer(); openSettings(); });
+  $('#themeBtn').addEventListener('click', toggleTheme);
+  $('#settingsForm').addEventListener('submit', e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    saveSettingsFromForm();
+  });
+  $('#loadModels').addEventListener('click', testKey);
+  $('#keyToggle').addEventListener('click', () => {
+    const inp = $('#keyInput'); const showing = inp.type === 'text';
+    inp.type = showing ? 'password' : 'text';
+    $('#keyToggle').setAttribute('aria-pressed', showing ? 'false' : 'true');
+  });
+  $('#exportAll').addEventListener('click', exportAll);
+  $('#importBtn').addEventListener('click', () => $('#importInput').click());
+  $('#importInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) importData(f); e.target.value = ''; });
+  $('#wipeChats').addEventListener('click', wipeChats);
+  $('#wipeKey').addEventListener('click', wipeKey);
+  $('#plusBtn').addEventListener('click', openAttachMenu);
+  $('#fileInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+  $('#photoInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+  $('#cameraInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+  const inp = $('#promptInput');
+  inp.addEventListener('input', updateComposer);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitMessage(); }
+  });
+  $('#composer').addEventListener('submit', e => { e.preventDefault(); submitMessage(); });
+  const chat = $('#chat'); let dragCount = 0;
+  chat.addEventListener('dragenter', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { dragCount++; chat.classList.add('dragging'); } });
+  chat.addEventListener('dragleave', () => { dragCount = Math.max(0, dragCount - 1); if (!dragCount) chat.classList.remove('dragging'); });
+  chat.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault(); });
+  chat.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      e.preventDefault(); dragCount = 0; chat.classList.remove('dragging');
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+  document.addEventListener('scroll', () => closeMenu(false), true);
+  $('#viewer').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+}
+
+/* ========================= Boot ========================= */
+(async function boot() {
+  const ok = await DB.open();
+  $('#storageNote').textContent = ok ? 'Riwayat obrolan disimpan di IndexedDB perangkat ini.' : 'Penyimpanan persisten tidak tersedia. Riwayat akan hilang saat tab ditutup.';
+  try { state.chats = await DB.all(); } catch (e) { state.chats = []; }
+  state.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  const first = state.chats.find(c => c.messages && c.messages.length);
+  state.currentId = first ? first.id : null;
+  const savedTheme = Store.get('fprg.theme', 'dark');
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeIcon();
+  if (state.override) $('#modelInput').value = state.override;
+  renderChatList();
+  syncTopTitle();
+  renderMessages();
+  updateComposer();
+  bindEvents();
+})();
+
+})();
+</script>
+</body>
+</html>
