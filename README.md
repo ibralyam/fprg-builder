@@ -1,6 +1,6 @@
 # FPRG Builder
 
-A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts with live previews. No backend needed.
+A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live previews. No backend needed.
 
 <details open>
   <summary><h2>Preview</h2></summary>
@@ -37,17 +37,17 @@ A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts wit
 </details>
 
 ## Features
-- Generate and revise `.fprg` flowcharts from text prompts, images, files, or audio
-- Live flowchart diagram preview, XML view, and validation report
-- Export flowcharts as `.fprg`, `.svg`, or `.png`
-- Local chat history and settings stored in the browser
-- Dark and light theme toggle
+- Chat freely or make and edit `.fprg` flowcharts from any prompt, photo, camera, video, audio, PDF, or code file (`.fprg`, `.py`, `.cpp`, `.java`, `.js`, `.c`, `.pas`, `.bas`, `.md`, `.csv`, `.json`, `.xml`, `.txt`)
+- See live flowchart diagrams, raw XML code, and error checks right away
+- Download flowcharts as `.fprg`, `.svg`, or `.png`, and export or import chats as `.json`
+- Save chat history and settings in your browser (`IndexedDB` and `localStorage`)
+- Switch between dark and light themes with automatic Gemini model fallback
 
 ## How to Use
-1. Open the web on [FPRG Builder](https://fprg-builder.my.id/) or [GitHub Pages](https://ibralyam.github.io/fprg-builder/).
+1. Open the app on [FPRG Builder](https://fprg-builder.my.id/) or [GitHub Pages](https://ibralyam.github.io/fprg-builder/).
 2. Open **Settings**, paste your Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), and save.
-3. Type what flowchart you want or attach a reference/file, then send.
+3. Type any prompt or drop any file, photo, video, or audio, then send.
 
 ## Notes
-- Everything runs on the user's device and calls Gemini directly using the user's own API key.
-- Chat data and settings stay in your browser (`IndexedDB` / `localStorage`) unless exported.
+- Everything runs on your device and talks directly to Gemini using your own API key.
+- Your chats and settings stay in your browser (`IndexedDB` and `localStorage`) unless you export them.
