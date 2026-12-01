@@ -2,6 +2,12 @@
 
 A browser-based chat app to create and edit Flowgorithm (`.fprg`) flowcharts with live previews. No backend needed.
 
+## Preview
+
+| Preview 1 | Preview 2 |
+|---|---|
+| ![Preview 1](screenshots/preview-1.png) | ![Preview 2](screenshots/preview-2.png) |
+
 ## Features
 - Generate and revise `.fprg` flowcharts from text prompts, images, files, or audio
 - Live flowchart diagram preview, XML view, and validation report
