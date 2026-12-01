@@ -15,7 +15,7 @@ A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live p
   </tr>
   <tr>
     <td align="center">
-      <a href="https://ibralyam.github.io/fprg-builder/">
+      <a href="https://fprg-builder.my.id/">
         <img src="screenshots/Screenshot%202026-12-01%20212527.png" alt="Preview 2" width="100%">
       </a>
     </td>
@@ -29,7 +29,7 @@ A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live p
   </tr>
   <tr>
     <td align="center">
-      <a href="https://ibralyam.github.io/fprg-builder/">
+      <a href="https://fprg-builder.my.id/">
         <img src="screenshots/Screenshot%202026-12-01%20212207.png" alt="Preview 4" width="100%">
       </a>
     </td>
@@ -43,7 +43,7 @@ A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live p
   </tr>
   <tr>
     <td align="center">
-      <a href="https://ibralyam.github.io/fprg-builder/">
+      <a href="https://fprg-builder.my.id/">
         <img src="screenshots/Screenshot%202026-12-01%20212238.png" alt="Preview 6" width="100%">
       </a>
     </td>
