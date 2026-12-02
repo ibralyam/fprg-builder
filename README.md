@@ -67,3 +67,9 @@ A browser chat app to make and edit Flowgorithm (`.fprg`) flowcharts with live p
 ## Notes
 - Everything runs on your device and talks directly to Gemini using your own API key.
 - Your chats and settings stay in your browser (`IndexedDB` and `localStorage`) unless you export them.
+
+## Privacy
+See [PRIVACY.md](PRIVACY.md) for what is stored and what is sent.
+
+## Related
+More projects: https://github.com/ibralyam
